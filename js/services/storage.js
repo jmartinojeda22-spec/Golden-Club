@@ -1,0 +1,452 @@
+/**
+ * Servicio de almacenamiento, estado del catálogo, normalización de stock y exportación.
+ * Fuente local principal: data/catalog.js (reemplazable al descargar catalog.js desde el Panel Privado).
+ */
+const {
+    waPhone: WA_PHONE,
+    mpAlias: MP_ALIAS,
+    igProfileUrl: IG_PROFILE_URL,
+    storageKeys
+} = window.STORE_CONFIG;
+
+const CATALOG_STORAGE_KEY = storageKeys.catalog;
+const CATALOG_UPDATED_AT_KEY = storageKeys.catalogUpdatedAt;
+const LEGACY_CUSTOM_KEY = storageKeys.legacyCustom;
+const PHOTOS_STORAGE_KEY = storageKeys.photos;
+const COUNTS_STORAGE_KEY = storageKeys.counts;
+
+const EMBEDDED_STATE = window.__EMBEDDED_STATE__ || {};
+const defaultPerfumes = Array.isArray(EMBEDDED_STATE.perfumes) && EMBEDDED_STATE.perfumes.length > 0
+    ? EMBEDDED_STATE.perfumes
+    : (window.CATALOG_PERFUMES || []);
+
+const DEFAULT_PERFUME_MAP = (window.CATALOG_PERFUMES || []).reduce((acc, item) => {
+    if (item && item.id) {
+        acc[item.id] = item;
+    }
+    return acc;
+}, {});
+
+// Estado global compartido de la aplicación
+const AppState = {
+    perfumes: [],
+    activeFilter: 'Todos',
+    activeSort: 'alpha-asc',
+    currentPerfume: null,
+    activeSize: '10ml',
+    photoUploadTargetId: null
+};
+
+// Limpieza de posibles registros antiguos ("Club de Nuit Maleka") en storage
+function purgeMalekaFromList(list) {
+    if (!Array.isArray(list)) return [];
+    return list.filter(item => {
+        if (!item) return false;
+        const id = (item.id || '').toLowerCase();
+        const name = (item.name || '').toLowerCase();
+        return !id.includes('maleka') && !name.includes('maleka');
+    });
+}
+
+function getGenderLabelFromValue(gender) {
+    const normalized = (gender || '').toLowerCase();
+    if (normalized.includes('unisex')) return 'Unisex';
+    if (normalized.includes('fem') || normalized.includes('mujer')) return 'Femenino';
+    return 'Masculino';
+}
+
+// Marcas conocidas para detección automática si el campo brand viniera vacío o incluido en el nombre
+const KNOWN_PERFUME_BRANDS = [
+    'Al Haramain',
+    'French Avenue',
+    'Maison Alhambra',
+    'Jean Paul Gaultier',
+    'Carolina Herrera',
+    'Yves Saint Laurent',
+    'Paco Rabanne',
+    'Swiss Arabian',
+    'Al Wataniah',
+    'Afnan',
+    'Armaf',
+    'Lattafa',
+    'Rasasi',
+    'Bharara',
+    'Orientica',
+    'Zimaya',
+    'Khadlaj',
+    'Dumont',
+    'Mancera',
+    'Montale',
+    'Xerjoff',
+    'Versace',
+    'Azzaro',
+    'Chanel',
+    'Creed',
+    'Dior',
+    'Emper'
+];
+
+function extractBrandFromPerfume(item) {
+    const explicitBrand = (item && item.brand ? String(item.brand) : '').trim();
+    if (explicitBrand) return explicitBrand;
+
+    const rawName = (item && item.name ? String(item.name) : '').trim();
+    const lowerName = rawName.toLowerCase();
+    for (let i = 0; i < KNOWN_PERFUME_BRANDS.length; i++) {
+        const known = KNOWN_PERFUME_BRANDS[i];
+        const lowerKnown = known.toLowerCase();
+        if (lowerName === lowerKnown || lowerName.startsWith(lowerKnown + ' ') || lowerName.includes(lowerKnown)) {
+            return known;
+        }
+    }
+
+    const firstWord = rawName.split(/\s+/)[0] || '';
+    return firstWord;
+}
+
+function getNormalizedPerfumeSortName(perfume) {
+    const brand = extractBrandFromPerfume(perfume);
+    const name = (perfume && perfume.name ? String(perfume.name) : '').trim();
+    if (brand && name.toLowerCase().startsWith(brand.toLowerCase() + ' ')) {
+        return name.slice(brand.length).trim();
+    }
+    return name;
+}
+
+function normalizePopularSize(value) {
+    if (value === '5ml' || value === '10ml') return value;
+    return 'none';
+}
+
+function comparePerfumesAlphabetically(a, b) {
+    const brandA = extractBrandFromPerfume(a);
+    const brandB = extractBrandFromPerfume(b);
+    const brandCmp = brandA.localeCompare(brandB, 'es', { sensitivity: 'base' });
+    if (brandCmp !== 0) return brandCmp;
+
+    const nameA = getNormalizedPerfumeSortName(a);
+    const nameB = getNormalizedPerfumeSortName(b);
+    return nameA.localeCompare(nameB, 'es', { sensitivity: 'base' });
+}
+
+function sortPerfumesAlphabetically(list) {
+    return [...list].sort(comparePerfumesAlphabetically);
+}
+
+// Normaliza cada perfume asegurando marca, 3 stocks independientes, bestSeller, popularSize, isNew e imagen por defecto
+function normalizePerfumeRecord(item) {
+    const defaultItem = DEFAULT_PERFUME_MAP[item.id] || {};
+    const legacyStock = typeof item.stock === 'number' && !isNaN(item.stock) ? Math.max(0, item.stock) : 10;
+
+    const stock5ml = typeof item.stock5ml === 'number' && !isNaN(item.stock5ml)
+        ? Math.max(0, Math.floor(item.stock5ml))
+        : (typeof defaultItem.stock5ml === 'number' ? defaultItem.stock5ml : legacyStock);
+
+    const stock10ml = typeof item.stock10ml === 'number' && !isNaN(item.stock10ml)
+        ? Math.max(0, Math.floor(item.stock10ml))
+        : (typeof defaultItem.stock10ml === 'number' ? defaultItem.stock10ml : legacyStock);
+
+    const stockSealed = typeof item.stockSealed === 'number' && !isNaN(item.stockSealed)
+        ? Math.max(0, Math.floor(item.stockSealed))
+        : (typeof defaultItem.stockSealed === 'number' ? defaultItem.stockSealed : (item.sealedPrice ? 1 : 0));
+
+    const bestSeller = typeof item.bestSeller === 'boolean'
+        ? item.bestSeller
+        : Boolean(defaultItem.bestSeller);
+
+    const popularSize = normalizePopularSize(
+        item.popularSize !== undefined ? item.popularSize : defaultItem.popularSize
+    );
+
+    const isNew = typeof item.isNew === 'boolean'
+        ? item.isNew
+        : Boolean(defaultItem.isNew);
+
+    const brand = extractBrandFromPerfume({
+        ...item,
+        brand: item.brand || defaultItem.brand || ''
+    });
+
+    const rawImage = item.image || defaultItem.image || null;
+    const image = (typeof rawImage === 'string' && rawImage && !rawImage.startsWith('./') && !rawImage.startsWith('data:') && !rawImage.startsWith('http://') && !rawImage.startsWith('https://'))
+        ? './' + rawImage.replace(/^\/+/, '')
+        : rawImage;
+    const genderLabel = item.genderLabel || getGenderLabelFromValue(item.gender);
+
+    return {
+        ...item,
+        brand,
+        genderLabel,
+        image,
+        stock5ml,
+        stock10ml,
+        stockSealed,
+        stock: stock5ml + stock10ml + stockSealed,
+        bestSeller,
+        popularSize,
+        isNew
+    };
+}
+
+function normalizePerfumesList(list) {
+    return purgeMalekaFromList(list)
+        .map(normalizePerfumeRecord)
+        .sort(comparePerfumesAlphabetically);
+}
+
+function getTotalStock(perfume) {
+    if (!perfume) return 0;
+    const s5 = typeof perfume.stock5ml === 'number' ? perfume.stock5ml : 0;
+    const s10 = typeof perfume.stock10ml === 'number' ? perfume.stock10ml : 0;
+    const sSealed = typeof perfume.stockSealed === 'number' ? perfume.stockSealed : 0;
+    if (typeof perfume.stock5ml === 'number' || typeof perfume.stock10ml === 'number' || typeof perfume.stockSealed === 'number') {
+        return Math.max(0, s5) + Math.max(0, s10) + Math.max(0, sSealed);
+    }
+    return typeof perfume.stock === 'number' ? Math.max(0, perfume.stock) : 0;
+}
+
+function getDefaultPerfumeImage(perfumeId) {
+    return (DEFAULT_PERFUME_MAP[perfumeId] && DEFAULT_PERFUME_MAP[perfumeId].image) || null;
+}
+
+// Carga el catálogo respetando si data/catalog.js fue actualizado más recientemente que localStorage
+function loadPerfumesCatalog() {
+    try {
+        const savedFull = localStorage.getItem(CATALOG_STORAGE_KEY);
+        const fileTimestamp = window.CATALOG_UPDATED_AT ? Date.parse(window.CATALOG_UPDATED_AT) : 0;
+        const localTimestamp = parseInt(localStorage.getItem(CATALOG_UPDATED_AT_KEY) || '0', 10) || 0;
+
+        if (savedFull && (!fileTimestamp || localTimestamp >= fileTimestamp)) {
+            const parsed = normalizePerfumesList(JSON.parse(savedFull));
+            if (parsed.length > 0) return parsed;
+        }
+
+        const legacyCustom = JSON.parse(localStorage.getItem(LEGACY_CUSTOM_KEY) || '[]');
+        const cleanedLegacy = purgeMalekaFromList(legacyCustom);
+        return normalizePerfumesList([...defaultPerfumes, ...cleanedLegacy]);
+    } catch (e) {
+        return normalizePerfumesList([...defaultPerfumes]);
+    }
+}
+
+function savePerfumesCatalog(list) {
+    const cleaned = normalizePerfumesList(list);
+    AppState.perfumes = cleaned;
+    try {
+        localStorage.setItem(CATALOG_STORAGE_KEY, JSON.stringify(cleaned));
+        localStorage.setItem(CATALOG_UPDATED_AT_KEY, String(Date.now()));
+    } catch (e) {}
+    if (typeof window.syncStateToCloud === 'function') {
+        window.syncStateToCloud();
+    }
+}
+
+// Gestión de fotos personalizadas subidas desde el panel administrador
+function getAllCustomPhotos() {
+    try {
+        const stored = JSON.parse(localStorage.getItem(PHOTOS_STORAGE_KEY) || '{}');
+        return { ...(EMBEDDED_STATE.photos || {}), ...stored };
+    } catch (e) {
+        return EMBEDDED_STATE.photos || {};
+    }
+}
+
+function getCustomPhoto(perfumeId) {
+    const all = getAllCustomPhotos();
+    return all[perfumeId] || null;
+}
+
+function saveCustomPhoto(perfumeId, dataUrl) {
+    try {
+        const map = getAllCustomPhotos();
+        map[perfumeId] = dataUrl;
+        localStorage.setItem(PHOTOS_STORAGE_KEY, JSON.stringify(map));
+        if (typeof window.syncStateToCloud === 'function') {
+            window.syncStateToCloud();
+        }
+    } catch (e) {
+        showToast('Imagen muy pesada. Intentá con una foto más liviana.');
+    }
+}
+
+// Contador real de selección de medida (5ml vs 10ml) por perfume
+function getAllSelectionCounts() {
+    try {
+        const stored = JSON.parse(localStorage.getItem(COUNTS_STORAGE_KEY) || '{}');
+        return { ...(EMBEDDED_STATE.counts || {}), ...stored };
+    } catch (e) {
+        return EMBEDDED_STATE.counts || {};
+    }
+}
+
+function getSelectionCountsForPerfume(perfumeId) {
+    const allCounts = getAllSelectionCounts();
+    if (allCounts[perfumeId]) {
+        return allCounts[perfumeId];
+    }
+    return { '5ml': 0, '10ml': 0 };
+}
+
+function recordSelection(perfumeId, size) {
+    if (!perfumeId) return;
+    const allCounts = getAllSelectionCounts();
+    if (!allCounts[perfumeId]) {
+        allCounts[perfumeId] = { '5ml': 0, '10ml': 0 };
+    }
+    allCounts[perfumeId][size] = (allCounts[perfumeId][size] || 0) + 1;
+    try {
+        localStorage.setItem(COUNTS_STORAGE_KEY, JSON.stringify(allCounts));
+    } catch (e) {}
+    if (typeof window.syncStateToCloud === 'function') {
+        window.syncStateToCloud();
+    }
+    updateMostChosenBadge(perfumeId);
+}
+
+// Formatea precios en Pesos Argentinos
+function formatARS(num) {
+    if (!num && num !== 0) return '';
+    return '$' + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+// Genera y descarga el archivo data/catalog.js actualizado listo para reemplazar en el proyecto
+function downloadUpdatedCatalogFile(listOverride) {
+    const catalogList = normalizePerfumesList(listOverride || loadPerfumesCatalog()).map(item => ({
+        id: item.id,
+        name: item.name,
+        brand: item.brand,
+        gender: item.gender,
+        genderLabel: item.genderLabel,
+        sealedPrice: item.sealedPrice ?? null,
+        price10ml: item.price10ml,
+        price5ml: item.price5ml,
+        stock5ml: item.stock5ml,
+        stock10ml: item.stock10ml,
+        stockSealed: item.stockSealed,
+        stock: item.stock,
+        bestSeller: Boolean(item.bestSeller),
+        popularSize: normalizePopularSize(item.popularSize),
+        isNew: Boolean(item.isNew),
+        notes: item.notes,
+        bottleType: item.bottleType || 'afnan-9pm-night-out',
+        image: item.image || null
+    }));
+
+    const timestamp = new Date().toISOString();
+    const fileContent = `/**
+ * Datos del Catálogo y Stock de Perfumes — Golden Club
+ * Archivo local fuente del inventario (ordenado alfabéticamente A-Z por marca y nombre).
+ * Reemplazá este archivo en la carpeta data/ al descargar una actualización desde el Panel Privado.
+ */
+window.CATALOG_UPDATED_AT = '${timestamp}';
+
+window.CATALOG_PERFUMES = ${JSON.stringify(catalogList, null, 4)};
+`;
+
+    const blob = new Blob([fileContent], { type: 'application/javascript;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'catalog.js';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    showToast('¡catalog.js descargado! Reemplazalo dentro de la carpeta data/ del proyecto.');
+}
+
+// Exporta un archivo index.html actualizado con todos los cambios del catálogo (incluyendo etiqueta NUEVO)
+function exportUpdatedHtmlFile(listOverride) {
+    const perfumesList = normalizePerfumesList(listOverride || loadPerfumesCatalog());
+    savePerfumesCatalog(perfumesList);
+
+    const currentState = {
+        isExportedClientBuild: true,
+        perfumes: perfumesList,
+        photos: getAllCustomPhotos(),
+        counts: getAllSelectionCounts(),
+        demoVideo: typeof getSavedDemoVideo === 'function' ? getSavedDemoVideo() : null
+    };
+
+    const stateScriptEl = document.getElementById('embedded-catalog-state');
+    if (stateScriptEl) {
+        stateScriptEl.textContent = `\n        window.__EMBEDDED_STATE__ = ${JSON.stringify(currentState, null, 4)};\n    `;
+    }
+
+    // Oculta temporalmente los paneles privados antes de capturar el HTML público
+    const dashboard = document.getElementById('admin-dashboard');
+    const lockScreen = document.getElementById('admin-lock-screen');
+    const wasDashboardOpen = dashboard && !dashboard.classList.contains('hidden');
+    const wasLockOpen = lockScreen && !lockScreen.classList.contains('hidden');
+
+    if (dashboard) dashboard.classList.add('hidden');
+    if (lockScreen) lockScreen.classList.add('hidden');
+    renderCatalog();
+
+    const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+    // Restaura el estado visual previo del panel privado
+    if (wasDashboardOpen && dashboard) dashboard.classList.remove('hidden');
+    if (wasLockOpen && lockScreen) lockScreen.classList.remove('hidden');
+
+    const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'index.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    showToast('¡Archivo index.html descargado con todos tus cambios guardados!');
+}
+
+// Exporta e importa respaldos del catálogo en JSON
+function exportBackupJson() {
+    const backup = {
+        perfumes: loadPerfumesCatalog(),
+        photos: getAllCustomPhotos(),
+        counts: getAllSelectionCounts(),
+        exportedAt: new Date().toISOString()
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'golden-club-respaldo.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('¡Respaldo JSON descargado!');
+}
+
+function importBackupJson(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (e) {
+        try {
+            const data = JSON.parse(e.target.result);
+            if (Array.isArray(data.perfumes)) {
+                savePerfumesCatalog(data.perfumes);
+            }
+            if (data.photos) {
+                localStorage.setItem(PHOTOS_STORAGE_KEY, JSON.stringify(data.photos));
+            }
+            if (data.counts) {
+                localStorage.setItem(COUNTS_STORAGE_KEY, JSON.stringify(data.counts));
+            }
+            renderCatalog();
+            if (typeof refreshAdminDraftFromStorage === 'function') {
+                refreshAdminDraftFromStorage();
+            }
+            showToast('¡Respaldo restaurado con éxito!');
+        } catch (err) {
+            showToast('Archivo de respaldo inválido.');
+        }
+    };
+    reader.readAsText(file);
+}

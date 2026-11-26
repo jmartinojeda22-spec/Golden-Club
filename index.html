@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Golden Club | Decants de Perfumes Árabes e Importados</title>
+
+    <!-- Tailwind CSS CDN & Tema Personalizado -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="./js/tailwind-config.js"></script>
+
+    <!-- Google Fonts: Montserrat, Roboto & Cinzel (Luxury Serif for Logo/Badges) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800;900&family=Montserrat:wght@300;400;500;600;700;800&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Estilos Personalizados -->
+    <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body class="bg-white text-obsidian antialiased selection:bg-gold selection:text-white">
+
+    <!-- TOP ANNOUNCEMENT BAR (Villa Ángela, Chaco & Correo Argentino) -->
+    <div class="bg-obsidian text-white text-xs sm:text-sm py-2.5 px-4 text-center border-b border-gold/40 relative z-50">
+        <div class="max-w-7xl mx-auto flex items-center justify-center gap-2 font-heading tracking-wide">
+            <span class="w-2 h-2 rounded-full bg-gold animate-ping hidden sm:inline-block"></span>
+            <span>📍 Entregas locales en <strong>Villa Ángela, Chaco</strong> • Envíos a toda Argentina por <strong>Correo Argentino</strong></span>
+        </div>
+    </div>
+
+    <!-- A. HEADER / BARRA DE NAVEGACIÓN -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-100 shadow-sm transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 sm:h-22 flex items-center justify-between">
+            <!-- Brand Logo & Name -->
+            <a href="#inicio" class="flex items-center gap-3.5 group focus:outline-none">
+                <!-- Logo Oficial Golden Club -->
+                <div class="w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-full bg-black p-0.5 overflow-hidden flex items-center justify-center shadow-md group-hover:scale-105 transition-transform duration-300">
+                    <img class="golden-club-logo w-full h-full object-contain" src="./assets/images/logo-golden-club.jpg" alt="Logo Oficial Golden Club">
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-heading font-extrabold text-xl sm:text-2xl tracking-wider text-obsidian flex items-center gap-1.5">
+                        GOLDEN <span class="gold-gradient-text font-black">CLUB</span>
+                    </span>
+                </div>
+            </a>
+
+            <!-- Desktop Navigation Links -->
+            <nav class="hidden md:flex items-center space-x-8 font-heading text-sm font-semibold">
+                <a href="#inicio" class="text-obsidian hover:text-gold transition-colors py-2">Inicio</a>
+                <a href="#catalogo" class="text-obsidian hover:text-gold transition-colors py-2 flex items-center gap-1.5">
+                    <span>Catálogo</span>
+                    <span class="bg-gold/15 text-gold-dark text-[11px] px-2 py-0.5 rounded-full font-bold">5ml &amp; 10ml</span>
+                </a>
+                <a href="#nosotros" class="text-obsidian hover:text-gold transition-colors py-2">Sobre Nosotros</a>
+            </nav>
+
+            <!-- Social Links & WhatsApp Quick Contact -->
+            <div class="flex items-center gap-3">
+                <a href="https://www.instagram.com/golden.club.va/" target="_blank" rel="noopener noreferrer" aria-label="Instagram de Golden Club" class="w-10 h-10 rounded-full bg-alabaster border border-gray-200 flex items-center justify-center text-obsidian hover:bg-obsidian hover:text-gold hover:border-gold transition-all duration-300 shadow-sm" title="Instagram @golden.club.va">
+                    <i class="fa-brands fa-instagram text-lg"></i>
+                </a>
+                <a href="https://www.tiktok.com/@goldenclub.va" target="_blank" rel="noopener noreferrer" aria-label="TikTok de Golden Club" class="w-10 h-10 rounded-full bg-alabaster border border-gray-200 flex items-center justify-center text-obsidian hover:bg-obsidian hover:text-gold hover:border-gold transition-all duration-300 shadow-sm" title="TikTok @goldenclub.va">
+                    <i class="fa-brands fa-tiktok text-base"></i>
+                </a>
+                <a href="https://wa.me/5493735580257?text=Hola%20Golden%20Club!%20Quisiera%20hacer%20una%20consulta%20sobre%20sus%20decants." target="_blank" rel="noopener noreferrer" class="hidden lg:flex items-center gap-2 px-4 py-2 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-heading font-semibold text-xs tracking-wider uppercase shadow-sm transition-transform hover:scale-105">
+                    <i class="fa-brands fa-whatsapp text-base"></i>
+                    <span>WhatsApp</span>
+                </a>
+
+                <!-- Mobile Hamburger Button -->
+                <button onclick="toggleMobileMenu()" aria-label="Abrir menú" class="md:hidden w-10 h-10 rounded-full bg-alabaster border border-gray-200 flex items-center justify-center text-obsidian hover:border-gold focus:outline-none">
+                    <i id="mobile-menu-icon" class="fa-solid fa-bars text-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-gray-200 px-6 py-4 space-y-3 font-heading text-sm font-semibold shadow-lg">
+            <a href="#inicio" onclick="toggleMobileMenu()" class="block py-2 text-obsidian hover:text-gold border-b border-gray-100">Inicio</a>
+            <a href="#catalogo" onclick="toggleMobileMenu()" class="block py-2 text-obsidian hover:text-gold border-b border-gray-100">Catálogo de Decants</a>
+            <a href="#nosotros" onclick="toggleMobileMenu()" class="block py-2 text-obsidian hover:text-gold border-b border-gray-100">Sobre Nosotros</a>
+            <div class="pt-2 flex items-center gap-4">
+                <a href="https://www.instagram.com/golden.club.va/" target="_blank" rel="noopener noreferrer" class="text-xs text-obsidian flex items-center gap-2">
+                    <i class="fa-brands fa-instagram text-gold"></i> Instagram
+                </a>
+                <a href="https://www.tiktok.com/@goldenclub.va" target="_blank" rel="noopener noreferrer" class="text-xs text-obsidian flex items-center gap-2">
+                    <i class="fa-brands fa-tiktok text-gold"></i> TikTok
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- B. HERO SECTION (INICIO) -->
+    <section id="inicio" class="relative overflow-hidden bg-gradient-to-b from-alabaster via-white to-alabaster pt-12 pb-20 lg:py-24 border-b border-gray-100">
+        <!-- Ambient Gold Glow Backdrops -->
+        <div class="absolute top-10 right-10 w-96 h-96 rounded-full bg-gold/10 blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-10 left-5 w-80 h-80 rounded-full bg-gold/10 blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="max-w-3xl mx-auto text-center space-y-6">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold/15 border border-gold/40 text-obsidian font-heading text-xs font-semibold uppercase tracking-widest">
+                    <span class="w-2 h-2 rounded-full bg-gold animate-ping"></span>
+                    Perfumería Árabe &amp; De Diseñador
+                </div>
+
+                <h1 class="font-heading font-extrabold text-3xl sm:text-5xl lg:text-[52px] text-obsidian leading-[1.18] tracking-tight">
+                    Descubrí la perfumería árabe de lujo <span class="gold-gradient-text">a tu medida.</span>
+                </h1>
+
+                <p class="text-lg sm:text-xl text-gray-600 font-normal max-w-2xl mx-auto leading-relaxed">
+                    Decants de <strong class="text-obsidian font-semibold">5ml y 10ml</strong>. Fragancias <strong class="text-obsidian font-semibold">100% originales</strong> fraccionadas exclusivamente en frascos de vidrio con extracción con jeringa.
+                </p>
+
+                <!-- CTAs -->
+                <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <a href="#catalogo" class="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-xl bg-obsidian text-white font-heading font-bold text-sm uppercase tracking-wider hover:bg-gold hover:text-obsidian transition-all duration-300 shadow-luxury hover:shadow-luxury-hover group">
+                        <span>Ver Catálogo</span>
+                        <i class="fa-solid fa-arrow-down text-gold group-hover:text-obsidian transition-transform group-hover:translate-y-0.5"></i>
+                    </a>
+                    <a href="#nosotros" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-white text-obsidian font-heading font-semibold text-sm border border-gray-300 hover:border-gold hover:bg-alabaster transition-all duration-300">
+                        <i class="fa-solid fa-shield-halved text-gold"></i>
+                        <span>Nuestra Garantía</span>
+                    </a>
+                </div>
+
+                <!-- Trust Pillars -->
+                <div class="max-w-2xl mx-auto pt-6 grid grid-cols-3 gap-3 sm:gap-6 border-t border-gray-200/80 text-left">
+                    <div class="flex items-center justify-center gap-2.5">
+                        <div class="w-9 h-9 rounded-lg bg-gold/15 flex items-center justify-center text-gold-dark shrink-0">
+                            <i class="fa-solid fa-certificate text-sm"></i>
+                        </div>
+                        <div>
+                            <p class="font-heading font-bold text-xs sm:text-sm text-obsidian">100% Originales</p>
+                            <p class="text-[11px] text-gray-500 hidden sm:block">Distribuidores oficiales</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-center gap-2.5">
+                        <div class="w-9 h-9 rounded-lg bg-gold/15 flex items-center justify-center text-gold-dark shrink-0">
+                            <i class="fa-solid fa-vial text-sm"></i>
+                        </div>
+                        <div>
+                            <p class="font-heading font-bold text-xs sm:text-sm text-obsidian">Solo Vidrio</p>
+                            <p class="text-[11px] text-gray-500 hidden sm:block">Con jeringa estéril</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-center gap-2.5">
+                        <div class="w-9 h-9 rounded-lg bg-gold/15 flex items-center justify-center text-gold-dark shrink-0">
+                            <i class="fa-solid fa-box-check text-sm"></i>
+                        </div>
+                        <div>
+                            <p class="font-heading font-bold text-xs sm:text-sm text-obsidian">Villa Ángela</p>
+                            <p class="text-[11px] text-gray-500 hidden sm:block">&amp; Correo Argentino</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- C. SECCIÓN CATÁLOGO -->
+    <section id="catalogo" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Header -->
+            <div class="text-center max-w-3xl mx-auto mb-12 space-y-3">
+                <span class="font-heading font-bold text-xs uppercase tracking-[0.25em] text-gold-dark">
+                    Colección Exclusiva
+                </span>
+                <h2 class="font-heading font-extrabold text-3xl sm:text-4xl text-obsidian">
+                    Catálogo de Fragancias
+                </h2>
+                <p class="text-gray-600 text-base">
+                    Elegí tu fragancia favorita para ver detalles, notas olfativas y encargar tu decant de <strong class="text-obsidian">5ml o 10ml</strong> en vidrio.
+                </p>
+            </div>
+
+            <!-- Barra de Filtros y Ordenamiento (Vista Cliente - Mobile First) -->
+            <div class="max-w-5xl mx-auto mb-10 bg-alabaster/80 border border-gray-200/80 rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <!-- Filtro por Género (Pills) -->
+                <div class="flex items-center justify-center sm:justify-start gap-2 w-full sm:w-auto" role="group" aria-label="Filtrar por género">
+                    <button type="button" onclick="filterCatalog('Todos')" id="tab-Todos" class="catalog-tab flex-1 sm:flex-none px-5 py-2.5 rounded-full font-heading font-bold text-xs sm:text-sm uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 border bg-obsidian text-gold border-gold shadow-sm">
+                        <span>Todos</span>
+                    </button>
+                    <button type="button" onclick="filterCatalog('Hombre')" id="tab-Hombre" class="catalog-tab flex-1 sm:flex-none px-5 py-2.5 rounded-full font-heading font-semibold text-xs sm:text-sm uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 border bg-white text-obsidian border-gray-200 hover:border-gold">
+                        <span>Hombre</span>
+                    </button>
+                    <button type="button" onclick="filterCatalog('Mujer')" id="tab-Mujer" class="catalog-tab flex-1 sm:flex-none px-5 py-2.5 rounded-full font-heading font-semibold text-xs sm:text-sm uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 border bg-white text-obsidian border-gray-200 hover:border-gold">
+                        <span>Mujer</span>
+                    </button>
+                </div>
+
+                <!-- Selector de Ordenamiento -->
+                <div class="flex items-center justify-between sm:justify-end gap-2.5 w-full sm:w-auto border-t sm:border-t-0 border-gray-200/80 pt-3 sm:pt-0">
+                    <label for="catalog-sort" class="text-[11px] font-heading font-bold uppercase tracking-wider text-gray-500 flex items-center gap-1.5 shrink-0">
+                        <i class="fa-solid fa-arrow-down-wide-short text-gold-dark"></i>
+                        <span>Ordenar:</span>
+                    </label>
+                    <div class="relative flex-1 sm:flex-none">
+                        <select id="catalog-sort" onchange="sortCatalog(this.value)" aria-label="Ordenar catálogo" class="w-full sm:w-auto appearance-none bg-white border border-gray-200 hover:border-gold focus:border-gold focus:outline-none rounded-full pl-4 pr-9 py-2 text-xs sm:text-sm font-heading font-semibold text-obsidian transition-colors cursor-pointer">
+                            <option value="alpha-asc" selected>Alfabético (A - Z)</option>
+                            <option value="bestsellers">Más vendidos</option>
+                            <option value="price-asc">Menor precio</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down text-[10px] text-gold-dark pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Grid (Renderizado dinámicamente desde data/catalog.js por js/components/catalog-view.js) -->
+            <div id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto"></div>
+        </div>
+    </section>
+
+    <!-- D. SECCIÓN 'SOBRE NOSOTROS' Y GARANTÍA -->
+    <section id="nosotros" class="py-20 bg-alabaster border-t border-b border-gray-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Header & Mission -->
+            <div class="text-center max-w-3xl mx-auto mb-14 space-y-4">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-gold/15 text-gold-dark font-heading font-bold text-xs uppercase tracking-widest">
+                    Compromiso de Autenticidad
+                </span>
+                <h2 class="font-heading font-extrabold text-3xl sm:text-4xl text-obsidian">
+                    ¿Por qué elegir <span class="gold-gradient-text">Golden Club</span>?
+                </h2>
+                <div class="bg-white py-4 px-6 rounded-2xl border border-gold/30 shadow-sm">
+                    <p class="text-base sm:text-lg font-heading font-semibold text-obsidian">
+                        “Acercamos la perfumería importada de lujo de forma accesible mediante decants.”
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+                <!-- Left: Exact Guarantee & Shipping Cards -->
+                <div class="lg:col-span-7 flex flex-col justify-between space-y-6">
+                    <!-- Guarantee Card -->
+                    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-gray-200 shadow-sm hover:border-gold transition-colors">
+                        <div class="flex items-start gap-4">
+                            <div class="w-14 h-14 rounded-full bg-black p-0.5 overflow-hidden flex items-center justify-center shrink-0 shadow-md">
+                                <img class="golden-club-logo w-full h-full object-contain" src="./assets/images/logo-golden-club.jpg" alt="Logo Oficial Golden Club">
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex items-center gap-2">
+                                    <h3 class="font-heading font-bold text-xl text-obsidian">Garantía de Calidad</h3>
+                                    <span class="text-[11px] font-heading font-bold uppercase px-2.5 py-0.5 rounded-full bg-gold/20 text-obsidian">100% Puro</span>
+                                </div>
+                                <p class="text-gray-700 leading-relaxed text-sm sm:text-base">
+                                    Todos nuestros perfumes son 100% originales provenientes de distribuidores oficiales. La extracción se realiza con jeringa: no pierde rendimiento, fijación ni proyección. Envasamos exclusivamente en frascos de vidrio.
+                                </p>
+                                <div class="pt-1 flex flex-wrap gap-2 text-xs font-heading font-semibold text-obsidian">
+                                    <span class="px-3 py-1.5 rounded-lg bg-alabaster border border-gray-200 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-syringe text-gold"></i> Extracción con jeringa
+                                    </span>
+                                    <span class="px-3 py-1.5 rounded-lg bg-alabaster border border-gray-200 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-flask text-gold"></i> Frascos 100% de vidrio
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Envíos Card -->
+                    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-gray-200 shadow-sm hover:border-gold transition-colors">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-gold text-obsidian flex items-center justify-center shrink-0 shadow-md">
+                                <i class="fa-solid fa-truck-fast text-xl"></i>
+                            </div>
+                            <div class="space-y-3 w-full">
+                                <h3 class="font-heading font-bold text-xl text-obsidian">Envíos y Entregas</h3>
+                                <p class="text-gray-600 text-sm sm:text-base leading-relaxed">
+                                    Coordinamos entregas directas y empaquetamos cada frasco de vidrio con protección acolchada de alta seguridad:
+                                </p>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                                    <div class="p-3.5 rounded-xl bg-alabaster border border-gold/40 flex items-center gap-3">
+                                        <i class="fa-solid fa-location-dot text-gold-dark text-lg"></i>
+                                        <div>
+                                            <h4 class="font-heading font-bold text-xs uppercase text-obsidian">Villa Ángela, Chaco</h4>
+                                            <p class="text-xs text-gray-500">Entregas locales coordinadas.</p>
+                                        </div>
+                                    </div>
+                                    <div class="p-3.5 rounded-xl bg-alabaster border border-gray-200 flex items-center gap-3">
+                                        <i class="fa-solid fa-box-open text-gold-dark text-lg"></i>
+                                        <div>
+                                            <h4 class="font-heading font-bold text-xs uppercase text-obsidian">Correo Argentino</h4>
+                                            <p class="text-xs text-gray-500">Envíos a todo el país con seguimiento.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Interactive Video Demonstration Stage -->
+                <div class="lg:col-span-5">
+                    <div class="bg-white rounded-2xl p-6 border-2 border-dashed border-gold/60 shadow-luxury h-full flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <span class="text-[11px] font-heading font-bold uppercase tracking-wider text-gold-dark block">Video Demostrativo</span>
+                                <h3 class="font-heading font-bold text-lg text-obsidian">Proceso de Extracción con Jeringa</h3>
+                            </div>
+                            <span class="w-9 h-9 rounded-full bg-gold/15 text-gold-dark flex items-center justify-center">
+                                <i class="fa-solid fa-video"></i>
+                            </span>
+                        </div>
+
+                        <!-- Video Stage Vertical 9:16 (estilo TikTok) -->
+                        <div class="flex items-center justify-center py-1">
+                            <div id="video-stage" style="aspect-ratio: 9 / 16;" class="relative w-full max-w-[260px] sm:max-w-[280px] mx-auto rounded-2xl bg-black text-white flex flex-col items-center justify-center text-center overflow-hidden border border-gold/40 shadow-lg">
+                                <video id="custom-video-player" src="./assets/videos/demo-extraccion.mp4" preload="metadata" class="w-full h-full object-contain bg-black" controls playsinline></video>
+
+                                <!-- Placeholder Interactive Demo -->
+                                <div id="video-placeholder-ui" class="hidden space-y-4 z-10 p-5">
+                                    <button onclick="playExtractionSimulation()" class="w-16 h-16 rounded-full bg-gold text-obsidian flex items-center justify-center mx-auto shadow-gold-glow hover:scale-105 transition-transform">
+                                        <i id="sim-play-icon" class="fa-solid fa-play text-xl ml-1"></i>
+                                    </button>
+                                    <div class="space-y-1.5">
+                                        <p id="sim-status-title" class="font-heading font-bold text-sm sm:text-base text-white">
+                                            Proceso de Extracción
+                                        </p>
+                                        <p id="sim-status-desc" class="text-xs text-gray-300 max-w-[220px] mx-auto leading-relaxed">
+                                            Mirá cómo realizamos la extracción hermética con jeringa en frascos de vidrio.
+                                        </p>
+                                    </div>
+                                    <div id="sim-steps-bar" class="hidden pt-2 space-y-2 text-left bg-white/10 p-3 rounded-lg border border-gold/30 text-xs">
+                                        <div class="flex items-center gap-2 text-gold font-heading font-semibold">
+                                            <i class="fa-solid fa-circle-check"></i>
+                                            <span id="sim-step-text">Paso 1: Extracción con jeringa estéril...</span>
+                                        </div>
+                                        <div class="w-full bg-gray-700 h-1.5 rounded-full overflow-hidden">
+                                            <div id="sim-progress" class="bg-gold h-full w-1/3 transition-all duration-500"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Info Footer (Sin botones de carga en vista pública) -->
+                        <div class="mt-4 pt-3 border-t border-gray-100 flex items-center justify-center text-xs text-gray-500 text-center">
+                            <span><i class="fa-solid fa-vial text-gold mr-1"></i> Extracción hermética en frascos 100% de vidrio</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER WITH CIRCULAR GOLDEN CLUB LOGO -->
+    <footer class="bg-obsidian text-white pt-14 pb-10 border-t-2 border-gold">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 border-b border-gray-800">
+                <!-- Col 1: Brand & Logo -->
+                <div class="space-y-4">
+                    <div id="footer-brand-trigger" class="flex items-center gap-3 select-none">
+                        <div class="w-12 h-12 rounded-full bg-black p-0.5 overflow-hidden flex items-center justify-center shrink-0">
+                            <img class="golden-club-logo w-full h-full object-contain" src="./assets/images/logo-golden-club.jpg" alt="Logo Oficial Golden Club">
+                        </div>
+                        <div>
+                            <span class="font-heading font-extrabold text-xl tracking-wider text-white">
+                                GOLDEN <span class="text-gold">CLUB</span>
+                            </span>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 text-xs sm:text-sm leading-relaxed">
+                        Decants de perfumería árabe e importada 100% original. Fraccionamiento en frascos de vidrio con extracción con jeringa.
+                    </p>
+                </div>
+
+                <!-- Col 2: Info & Location -->
+                <div class="space-y-2 text-xs sm:text-sm">
+                    <h4 class="font-heading font-bold text-gold uppercase tracking-wider text-xs mb-3">Ubicación y Métodos</h4>
+                    <p class="text-gray-300 flex items-center gap-2">
+                        <i class="fa-solid fa-location-dot text-gold w-4"></i>
+                        <span>Villa Ángela, Chaco, Argentina</span>
+                    </p>
+                    <p class="text-gray-300 flex items-center gap-2">
+                        <i class="fa-solid fa-truck text-gold w-4"></i>
+                        <span>Envíos a todo el país vía Correo Argentino</span>
+                    </p>
+                    <p class="text-gray-300 flex items-center gap-2">
+                        <i class="fa-solid fa-wallet text-gold w-4"></i>
+                        <span>Mercado Pago (Alias: <strong class="text-white">goldenclubmp</strong>)</span>
+                    </p>
+                </div>
+
+                <!-- Col 3: Direct Social Links -->
+                <div class="space-y-4">
+                    <h4 class="font-heading font-bold text-gold uppercase tracking-wider text-xs">Redes Oficiales</h4>
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <a href="https://www.instagram.com/golden.club.va/" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-gold hover:text-obsidian transition-colors flex items-center gap-2 text-xs font-heading font-semibold">
+                            <i class="fa-brands fa-instagram text-base"></i>
+                            <span>@golden.club.va</span>
+                        </a>
+                        <a href="https://www.tiktok.com/@goldenclub.va" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-gold hover:text-obsidian transition-colors flex items-center gap-2 text-xs font-heading font-semibold">
+                            <i class="fa-brands fa-tiktok text-base"></i>
+                            <span>@goldenclub.va</span>
+                        </a>
+                    </div>
+                    <a href="https://wa.me/5493735580257" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-xs text-gray-400 hover:text-gold transition-colors">
+                        <i class="fa-brands fa-whatsapp text-gold"></i>
+                        <span>WhatsApp: +54 9 3735 58-0257</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 gap-3">
+                <p id="footer-copyright-trigger" class="select-none">© 2026 Golden Club. Todos los derechos reservados.</p>
+                <p>Villa Ángela, Chaco • Argentina</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ====================================================
+         PRODUCT DETAIL & ORDER MODAL (INTERACTIVO)
+    ==================================================== -->
+    <div id="product-modal" class="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 overflow-y-auto hidden" onclick="handleBackdropClick(event)">
+        <div class="bg-white rounded-2xl max-w-md w-full border border-gold/50 shadow-2xl overflow-hidden transform transition-all my-3" onclick="event.stopPropagation()">
+            <!-- Modal Header with Official Logo -->
+            <div class="bg-alabaster px-4 py-2.5 border-b border-gray-200 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-full overflow-hidden shrink-0">
+                        <svg viewBox="0 0 300 300" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="150" cy="150" r="146" fill="#110805"></circle>
+                            <circle cx="150" cy="150" r="140" fill="none" stroke="#D4AF37" stroke-width="12"></circle>
+                            <circle cx="150" cy="150" r="75" fill="none" stroke="#D4AF37" stroke-width="6"></circle>
+                            <g transform="translate(112, 94)">
+                                <rect x="23" y="2" width="30" height="15" rx="3" fill="#D4AF37"></rect>
+                                <rect x="7" y="24" width="62" height="70" rx="9" fill="#0C0807" stroke="#D4AF37" stroke-width="3"></rect>
+                            </g>
+                        </svg>
+                    </div>
+                    <div>
+                        <span id="modal-gender-badge" class="text-[10px] font-heading font-bold uppercase px-2 py-0.5 rounded-full bg-obsidian text-gold"></span>
+                    </div>
+                </div>
+                <button onclick="closeProductModal()" aria-label="Cerrar modal" class="w-7 h-7 rounded-full bg-white border border-gray-200 flex items-center justify-center text-gray-500 hover:text-obsidian hover:border-obsidian transition-colors">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-4 sm:p-5 space-y-3.5">
+                <!-- Perfume Visual + Main Details -->
+                <div class="flex items-center gap-3.5 sm:gap-4">
+                    <div class="relative shrink-0">
+                        <div id="modal-bottle-container" class="w-24 h-28 sm:w-28 sm:h-32 rounded-xl bg-white border border-gray-200 flex items-center justify-center p-1.5 shadow-inner overflow-hidden"></div>
+                    </div>
+                    <div class="text-left space-y-1 flex-1 min-w-0">
+                        <div class="flex items-center flex-wrap gap-1.5">
+                            <span id="modal-brand" class="text-[10px] font-heading font-bold uppercase tracking-widest text-gold-dark block"></span>
+                            <a id="modal-direct-wa" href="#" target="_blank" rel="noopener noreferrer" title="Consultar directo por este perfume en WhatsApp" class="inline-flex items-center gap-1 text-[10px] font-heading font-semibold px-2 py-0.5 rounded-full bg-[#25D366]/15 text-[#1da851] hover:bg-[#25D366] hover:text-white transition-colors">
+                                <i class="fa-brands fa-whatsapp"></i> Consultar
+                            </a>
+                        </div>
+                        <h3 id="modal-title" class="font-heading font-extrabold text-base sm:text-lg text-obsidian leading-snug"></h3>
+                        <p id="modal-notes" class="text-[11px] text-gray-600 leading-snug line-clamp-3"></p>
+                        <!-- Reference Sealed Bottle Price -->
+                        <div id="modal-sealed-wrapper" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-alabaster border border-gray-200">
+                            <i class="fa-solid fa-tag text-gold text-[10px]"></i>
+                            <span class="text-[10px] text-gray-500">Botella Sellada (Ref.):</span>
+                            <strong id="modal-bottle-price" class="font-heading font-bold text-[11px] text-obsidian"></strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Decant Size Options (5ml or 10ml) -->
+                <div class="pt-1">
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <!-- Option 5ml -->
+                        <button type="button" id="btn-size-5ml" onclick="selectDecantSize('5ml')" class="relative p-2.5 sm:p-3 rounded-xl border-2 border-gray-200 bg-white text-left transition-all duration-200 focus:outline-none hover:border-gray-300">
+                            <span id="badge-5ml" class="hidden absolute -top-2 right-2 px-2 py-0.5 rounded-full bg-gold text-obsidian font-heading font-extrabold text-[9px] uppercase tracking-wider shadow-sm">
+                                ★ Más elegido
+                            </span>
+                            <div class="flex items-center justify-between mb-0.5">
+                                <span class="font-heading font-extrabold text-xs sm:text-sm text-obsidian">Decant 5ml</span>
+                                <span id="check-icon-5ml" class="w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-check hidden text-[9px]"></i>
+                                </span>
+                            </div>
+                            <p class="text-[10px] text-gray-500 leading-tight mb-1">~70 a 75 atomizaciones en vidrio</p>
+                            <div id="modal-price-5ml" class="font-heading font-black text-base sm:text-lg text-obsidian"></div>
+                        </button>
+
+                        <!-- Option 10ml -->
+                        <button type="button" id="btn-size-10ml" onclick="selectDecantSize('10ml')" class="relative p-2.5 sm:p-3 rounded-xl border-2 border-gold bg-gold/10 text-left transition-all duration-200 focus:outline-none shadow-sm">
+                            <span id="badge-10ml" class="absolute -top-2 right-2 px-2 py-0.5 rounded-full bg-gold text-obsidian font-heading font-extrabold text-[9px] uppercase tracking-wider shadow-sm">
+                                ★ Más elegido
+                            </span>
+                            <div class="flex items-center justify-between mb-0.5">
+                                <span class="font-heading font-extrabold text-xs sm:text-sm text-obsidian">Decant 10ml</span>
+                                <span id="check-icon-10ml" class="w-4 h-4 rounded-full bg-obsidian text-gold flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-check text-[9px]"></i>
+                                </span>
+                            </div>
+                            <p class="text-[10px] text-gray-500 leading-tight mb-1">~140 a 150 atomizaciones en vidrio</p>
+                            <div id="modal-price-10ml" class="font-heading font-black text-base sm:text-lg text-obsidian"></div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Action Buttons (WhatsApp & Mercado Pago) -->
+                <div id="modal-actions-section" class="space-y-2.5 pt-2.5 border-t border-gray-100">
+                    <div class="flex items-center justify-between gap-2 text-[11px] text-gray-500">
+                        <span class="truncate">Medida seleccionada: <strong id="summary-selection" class="text-obsidian font-heading"></strong></span>
+                        <span class="shrink-0">Total: <strong id="summary-price" class="text-gold-dark font-heading text-xs sm:text-sm"></strong></span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <a id="btn-whatsapp-order" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-3 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-heading font-bold text-[11px] sm:text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all">
+                            <i class="fa-brands fa-whatsapp text-base"></i>
+                            <span>Pedir por WhatsApp</span>
+                        </a>
+
+                        <button type="button" onclick="toggleMercadoPagoPanel()" class="w-full py-2.5 px-3 rounded-xl bg-[#009EE3] hover:bg-[#0089c7] text-white font-heading font-bold text-[11px] sm:text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all">
+                            <i class="fa-solid fa-handshake-simple text-sm"></i>
+                            <span>Pagar con Mercado Pago</span>
+                        </button>
+                    </div>
+
+                    <!-- Collapsible Mercado Pago Alias Panel (goldenclubmp) -->
+                    <div id="mp-panel" class="hidden mt-2 p-3 rounded-xl bg-[#009EE3]/10 border border-[#009EE3]/30 space-y-2 text-[11px]">
+                        <div class="flex items-center justify-between">
+                            <span class="font-heading font-bold text-[#007eb5] uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fa-solid fa-building-columns"></i> Datos de Mercado Pago
+                            </span>
+                            <span id="mp-badge-price" class="font-heading font-extrabold text-obsidian bg-white px-2 py-0.5 rounded-full border border-[#009EE3]/30"></span>
+                        </div>
+                        <p class="text-gray-700 leading-snug">
+                            Copiá nuestro alias oficial, transferí el importe desde tu app de Mercado Pago o banco y envianos el comprobante por WhatsApp:
+                        </p>
+                        <div class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-[#009EE3]/40">
+                            <div>
+                                <span class="text-[9px] uppercase tracking-wider text-gray-400 block font-heading">Alias Oficial</span>
+                                <strong id="mp-alias-text" class="font-heading font-extrabold text-xs sm:text-sm text-obsidian tracking-wide">goldenclubmp</strong>
+                            </div>
+                            <button type="button" onclick="copyAliasToClipboard()" class="px-3 py-1.5 rounded-lg bg-[#009EE3] hover:bg-[#0081ba] text-white font-heading font-bold text-[11px] flex items-center gap-1.5 transition-colors">
+                                <i id="copy-icon" class="fa-regular fa-copy"></i>
+                                <span id="copy-btn-label">Copiar Alias</span>
+                            </button>
+                        </div>
+                        <div class="pt-0.5 flex justify-end">
+                            <a id="mp-send-receipt-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 font-heading font-bold text-[#007eb5] hover:underline">
+                                <i class="fa-brands fa-whatsapp text-xs"></i>
+                                <span>Ya transferí, enviar comprobante por WhatsApp →</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====================================================
+         ENTORNO PRIVADO DE ADMINISTRACIÓN — PANTALLA DE BLOQUEO
+         (Acceso oculto por /admin, #admin o 5 toques en el footer)
+    ==================================================== -->
+    <div id="admin-lock-screen" class="fixed inset-0 z-50 hidden bg-obsidian text-white flex items-center justify-center p-4 overflow-y-auto">
+        <div class="w-full max-w-sm bg-[#140C08] border border-gold/40 rounded-3xl p-7 sm:p-8 shadow-2xl space-y-6 my-8">
+            <div class="text-center space-y-3">
+                <div class="w-16 h-16 rounded-full bg-obsidian border-2 border-gold mx-auto flex items-center justify-center shadow-gold-glow">
+                    <i class="fa-solid fa-lock text-gold text-xl"></i>
+                </div>
+                <div>
+                    <span class="text-[10px] font-heading font-bold uppercase tracking-[0.28em] text-gold block">Acceso Interno</span>
+                    <h2 class="font-heading font-extrabold text-xl text-white mt-1">Golden Club Admin</h2>
+                </div>
+                <p class="text-xs text-gray-400 leading-relaxed">
+                    Ingresá la contraseña para gestionar el stock y los perfumes más vendidos.
+                </p>
+            </div>
+
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <div>
+                    <label for="admin-password-input" class="block font-heading font-bold text-[11px] uppercase tracking-wider text-gray-300 mb-1.5">
+                        Contraseña de acceso
+                    </label>
+                    <div class="relative">
+                        <input type="password"
+                               id="admin-password-input"
+                               required
+                               autocomplete="current-password"
+                               placeholder="Ingresá tu clave"
+                               class="w-full bg-obsidian text-white placeholder-gray-500 pl-4 pr-11 py-3 rounded-xl border border-gold/30 focus:border-gold focus:outline-none text-sm font-heading">
+                        <button type="button"
+                                onclick="toggleAdminPasswordVisibility()"
+                                aria-label="Mostrar u ocultar contraseña"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gold transition-colors">
+                            <i id="admin-password-eye" class="fa-regular fa-eye text-sm"></i>
+                        </button>
+                    </div>
+                    <p id="admin-login-error" class="hidden mt-2 text-xs text-red-400 font-heading font-semibold flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span>Contraseña incorrecta. Intentá nuevamente.</span>
+                    </p>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 rounded-xl gold-gradient-bg text-obsidian font-heading font-extrabold text-xs uppercase tracking-wider shadow-gold-glow hover:scale-[1.01] transition-transform flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>Ingresar al Panel</span>
+                </button>
+            </form>
+
+            <div class="pt-2 border-t border-white/10 text-center">
+                <button type="button" onclick="closeAdminOverlay()" class="inline-flex items-center gap-1.5 text-xs font-heading font-semibold text-gray-400 hover:text-gold transition-colors">
+                    <i class="fa-solid fa-arrow-left text-[11px]"></i>
+                    <span>Volver a la tienda</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====================================================
+         ENTORNO PRIVADO DE ADMINISTRACIÓN — PANEL PANTALLA COMPLETA
+    ==================================================== -->
+    <div id="admin-dashboard" class="fixed inset-0 z-50 hidden bg-obsidian text-white overflow-y-auto">
+        <!-- Sticky Admin Topbar -->
+        <div class="sticky top-0 z-20 bg-[#0A0504]/95 backdrop-blur-md border-b border-gold/30">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-[#140C08] border border-gold/60 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-crown text-gold text-sm"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h2 class="font-heading font-extrabold text-base sm:text-lg tracking-wide text-white">
+                                GOLDEN <span class="text-gold">CLUB</span> <span class="text-xs font-semibold text-gray-400">· Gestión Interna</span>
+                            </h2>
+                            <span id="admin-unsaved-badge" class="hidden text-[10px] font-heading font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-gold/20 text-gold border border-gold/40">
+                                Cambios sin guardar
+                            </span>
+                        </div>
+                        <p id="admin-summary-stats" class="text-[11px] text-gray-400 font-heading"></p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeAdminOverlay()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-gold hover:text-obsidian text-white font-heading font-bold text-xs uppercase tracking-wider transition-colors flex items-center gap-1.5 border border-white/15">
+                        <i class="fa-solid fa-store text-xs"></i>
+                        <span>Volver a la tienda</span>
+                    </button>
+                    <button type="button" onclick="logoutAdmin()" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-red-600/80 text-gray-300 hover:text-white font-heading font-semibold text-xs transition-colors flex items-center gap-1.5 border border-white/10" title="Cerrar sesión de administrador">
+                        <i class="fa-solid fa-right-from-bracket text-xs"></i>
+                        <span class="hidden sm:inline">Cerrar sesión</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pestañas Internas del Panel Privado -->
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-3 flex flex-wrap items-center gap-2">
+                <button type="button" id="admin-nav-catalog" onclick="switchAdminTab('catalog')" class="px-4 py-2 rounded-xl font-heading font-extrabold text-xs uppercase tracking-wider flex items-center gap-2 transition-all border bg-gold text-obsidian border-gold shadow-sm">
+                    <i class="fa-solid fa-boxes-stacked text-xs"></i>
+                    <span>Stock y Catálogo</span>
+                </button>
+                <button type="button" id="admin-nav-costs" onclick="switchAdminTab('costs')" class="px-4 py-2 rounded-xl font-heading font-bold text-xs uppercase tracking-wider flex items-center gap-2 transition-all border bg-white/5 text-gray-300 border-white/15 hover:border-gold/50 hover:text-gold">
+                    <i class="fa-solid fa-sack-dollar text-xs"></i>
+                    <span>Costos y Ganancias (Solo vos)</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Admin Workspace -->
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 pb-20">
+            <!-- PESTAÑA 1: STOCK Y CATÁLOGO -->
+            <div id="admin-tab-catalog" class="space-y-6">
+                <!-- Barra de Buscador + Botones Principales de Guardado y Descarga -->
+                <div class="bg-[#140C08] border border-gold/30 rounded-2xl p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-col lg:flex-row lg:items-center gap-3">
+                        <!-- Buscador Rápido -->
+                        <div class="relative flex-1">
+                            <i class="fa-solid fa-magnifying-glass text-gold text-sm absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                            <input type="text"
+                                   id="admin-search-input"
+                                   oninput="filterAdminPerfumes(this.value)"
+                                   placeholder="Buscar perfume por nombre, marca o género..."
+                                   class="w-full bg-obsidian text-white placeholder-gray-500 pl-10 pr-10 py-3 rounded-xl border border-gold/30 focus:border-gold focus:outline-none text-xs sm:text-sm font-heading">
+                            <button type="button"
+                                    id="admin-search-clear"
+                                    onclick="clearAdminSearch()"
+                                    aria-label="Limpiar búsqueda"
+                                    class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gold">
+                                <i class="fa-solid fa-xmark text-sm"></i>
+                            </button>
+                        </div>
+
+                        <!-- Acciones Principales -->
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+                            <button type="button" onclick="saveAdminChanges()" class="px-5 py-3 rounded-xl gold-gradient-bg text-obsidian font-heading font-extrabold text-xs uppercase tracking-wider shadow-gold-glow hover:scale-[1.01] transition-transform flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                                <span>Guardar cambios</span>
+                            </button>
+                            <button type="button" onclick="downloadAdminStockFile()" class="px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-gold border border-gold/40 font-heading font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-file-arrow-down"></i>
+                                <span>Descargar archivo de stock actualizado</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Confirmación Visual de Guardado -->
+                    <div id="admin-save-confirmation" class="hidden p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-xs font-heading font-semibold flex items-center gap-2">
+                        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+                        <span>Cambios guardados en este navegador. Si vas a subir una actualización a internet, tocá “Descargar archivo de stock actualizado” y reemplazá <code>data/catalog.js</code>.</span>
+                    </div>
+
+                    <!-- Utilidades Secundarias del Catálogo -->
+                    <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-[11px] text-gray-400">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <button type="button" onclick="openAddPerfumeModal()" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-gold hover:text-obsidian text-white border border-white/15 font-heading font-bold uppercase tracking-wider transition-colors flex items-center gap-1.5">
+                                <i class="fa-solid fa-plus text-gold"></i>
+                                <span>Nuevo Perfume</span>
+                            </button>
+                            <button type="button" onclick="downloadAdminHtmlFile()" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-gold hover:text-obsidian text-gold border border-gold/30 font-heading font-bold uppercase tracking-wider transition-colors flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-code"></i>
+                                <span>Guardar y Descargar Web con mis Cambios (.html)</span>
+                            </button>
+                            <button type="button" onclick="copyIgBioLink()" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-gray-300 border border-white/10 font-heading font-semibold flex items-center gap-1.5 transition-colors">
+                                <i class="fa-brands fa-instagram text-gold"></i>
+                                <span>Copiar Link Bio IG</span>
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <span id="cloud-sync-badge" class="hidden sm:inline-block text-[10px] bg-white/5 text-gray-400 px-2.5 py-0.5 rounded-full font-heading">Persistencia local activa</span>
+                            <button type="button" onclick="exportBackupJson()" class="text-gold hover:underline flex items-center gap-1 font-heading font-semibold">
+                                <i class="fa-solid fa-download"></i> Respaldo (.json)
+                            </button>
+                            <label class="text-gold hover:underline cursor-pointer flex items-center gap-1 font-heading font-semibold">
+                                <i class="fa-solid fa-upload"></i> Restaurar (.json)
+                                <input type="file" accept=".json" class="hidden" onchange="importBackupJson(event)">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gestión Privada del Video Demostrativo 9:16 (Solo Administrador) -->
+                <div id="admin-video-manager" class="bg-[#140C08] border border-gold/25 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-gold/15 border border-gold/30 text-gold flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-film text-sm"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-heading font-bold text-xs uppercase tracking-wider text-white">Video Demostrativo Vertical (9:16)</h3>
+                            <p id="admin-video-status" class="text-[11px] font-heading text-gray-400">Sin video cargado (mostrando simulación)</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-white/10 hover:bg-gold hover:text-obsidian text-white border border-gold/30 font-heading font-bold text-xs uppercase tracking-wider transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-video text-gold"></i>
+                            <span>Subir / Cambiar video (.mp4)</span>
+                            <input type="file" id="admin-video-input" accept="video/*" class="hidden" onchange="loadUserVideo(event)">
+                        </label>
+                        <button type="button" id="btn-remove-demo-video" onclick="removeDemoVideo()" class="hidden px-3 py-2 rounded-xl bg-red-500/15 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/30 font-heading font-bold text-xs uppercase tracking-wider transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-trash-can text-[11px]"></i>
+                            <span>Quitar video</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Lista de Perfumes con Stock 5ml / 10ml / Sellado y Estrella de Más Vendido -->
+                <div id="admin-perfume-list" class="space-y-4"></div>
+            </div>
+
+            <!-- PESTAÑA 2: COSTOS Y GANANCIAS (ESTRICTAMENTE PRIVADO Y LOCAL) -->
+            <div id="admin-tab-costs" class="hidden space-y-6">
+                <!-- Aviso de Privacidad + Botones de Guardado y Ocultación -->
+                <div class="bg-[#140C08] border border-gold/35 rounded-2xl p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="inline-flex items-center gap-1.5 text-[10px] font-heading font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+                                    <i class="fa-solid fa-shield-halved"></i> 100% Privado · Solo en tu dispositivo
+                                </span>
+                                <span id="admin-costs-unsaved-badge" class="hidden text-[10px] font-heading font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-gold/20 text-gold border border-gold/40">
+                                    Costos sin guardar
+                                </span>
+                            </div>
+                            <p class="text-xs text-gray-300 leading-relaxed">
+                                Tus costos y ganancias <strong>nunca</strong> se guardan en <code>catalog.js</code> ni son visibles para los clientes. Solo quedan en tu navegador protegido por contraseña.
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <button type="button" onclick="toggleCostsPrivacyMask()" class="px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/15 text-gray-200 border border-white/15 font-heading font-bold text-xs flex items-center gap-1.5 transition-colors">
+                                <i id="costs-mask-icon" class="fa-regular fa-eye-slash text-xs"></i>
+                                <span id="costs-mask-label">Ocultar montos</span>
+                            </button>
+                            <button type="button" onclick="savePrivateCostsChanges()" class="px-5 py-2.5 rounded-xl gold-gradient-bg text-obsidian font-heading font-extrabold text-xs uppercase tracking-wider shadow-gold-glow hover:scale-[1.01] transition-transform flex items-center gap-2">
+                                <i class="fa-solid fa-lock"></i>
+                                <span>Guardar costos privados</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Confirmación Visual de Guardado Privado -->
+                    <div id="admin-costs-save-confirmation" class="hidden p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-xs font-heading font-semibold flex items-center gap-2">
+                        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+                        <span>Costos guardados de forma privada en este navegador (no se incluyen en el archivo público de la tienda).</span>
+                    </div>
+
+                    <!-- KPI Resumen del Negocio -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
+                        <div class="bg-[#0B0604] border border-white/10 rounded-xl p-3.5">
+                            <span class="text-[10px] font-heading font-bold uppercase tracking-wider text-gray-400 block">Inversión en Stock</span>
+                            <div id="kpi-total-investment" class="font-heading font-black text-lg sm:text-xl text-white mt-1">$0</div>
+                            <span id="kpi-configured-count" class="text-[10px] text-gray-500 block mt-0.5">0 perfumes con costo</span>
+                        </div>
+                        <div class="bg-[#0B0604] border border-white/10 rounded-xl p-3.5">
+                            <span class="text-[10px] font-heading font-bold uppercase tracking-wider text-gray-400 block">Venta Potencial</span>
+                            <div id="kpi-total-revenue" class="font-heading font-black text-lg sm:text-xl text-gold mt-1">$0</div>
+                            <span class="text-[10px] text-gray-500 block mt-0.5">Según stock y precios actuales</span>
+                        </div>
+                        <div class="bg-[#0B0604] border border-emerald-500/25 rounded-xl p-3.5">
+                            <span class="text-[10px] font-heading font-bold uppercase tracking-wider text-gray-400 block">Ganancia Neta Est.</span>
+                            <div id="kpi-total-profit" class="font-heading font-black text-lg sm:text-xl text-emerald-400 mt-1">$0</div>
+                            <span class="text-[10px] text-gray-500 block mt-0.5">Venta menos tu costo real</span>
+                        </div>
+                        <div class="bg-[#0B0604] border border-gold/25 rounded-xl p-3.5">
+                            <span class="text-[10px] font-heading font-bold uppercase tracking-wider text-gray-400 block">Rentabilidad Prom.</span>
+                            <div id="kpi-avg-pct" class="font-heading font-black text-lg sm:text-xl text-gold mt-1">—</div>
+                            <span class="text-[10px] text-gray-500 block mt-0.5">Porcentaje sobre tu costo</span>
+                        </div>
+                    </div>
+
+                    <!-- Configuración Global de Porcentaje y Costo de Envases -->
+                    <div class="pt-3 border-t border-white/10 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                        <div class="md:col-span-6 space-y-1.5">
+                            <label for="costs-global-pct" class="block text-[11px] font-heading font-bold uppercase tracking-wider text-gold">
+                                % de ganancia objetivo (para calcular precios y ganancias)
+                            </label>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <div class="relative w-28">
+                                    <input type="number"
+                                           id="costs-global-pct"
+                                           min="0"
+                                           value="50"
+                                           oninput="setGlobalCostSetting('targetProfitPct', this.value)"
+                                           class="w-full bg-obsidian text-gold pl-3 pr-7 py-2 rounded-xl border border-gold/40 focus:border-gold focus:outline-none text-sm font-heading font-extrabold">
+                                    <span class="text-xs font-heading font-bold text-gold absolute right-3 top-1/2 -translate-y-1/2">%</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="applyPresetProfitPct(30)" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-gold hover:text-obsidian text-xs font-heading font-bold text-gray-300 border border-white/10 transition-colors">30%</button>
+                                    <button type="button" onclick="applyPresetProfitPct(50)" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-gold hover:text-obsidian text-xs font-heading font-bold text-gray-300 border border-white/10 transition-colors">50%</button>
+                                    <button type="button" onclick="applyPresetProfitPct(80)" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-gold hover:text-obsidian text-xs font-heading font-bold text-gray-300 border border-white/10 transition-colors">80%</button>
+                                    <button type="button" onclick="applyPresetProfitPct(100)" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-gold hover:text-obsidian text-xs font-heading font-bold text-gray-300 border border-white/10 transition-colors">100%</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-3">
+                            <label for="costs-vial-5ml" class="block text-[10px] font-heading font-bold uppercase tracking-wider text-gray-400 mb-1">
+                                Costo frasco vidrio 5 ml ($)
+                            </label>
+                            <input type="number"
+                                   id="costs-vial-5ml"
+                                   min="0"
+                                   value="0"
+                                   oninput="setGlobalCostSetting('vialCost5ml', this.value)"
+                                   class="w-full bg-obsidian text-white px-3 py-2 rounded-xl border border-white/15 focus:border-gold focus:outline-none text-xs font-heading font-bold">
+                        </div>
+
+                        <div class="md:col-span-3">
+                            <label for="costs-vial-10ml" class="block text-[10px] font-heading font-bold uppercase tracking-wider text-gray-400 mb-1">
+                                Costo frasco vidrio 10 ml ($)
+                            </label>
+                            <input type="number"
+                                   id="costs-vial-10ml"
+                                   min="0"
+                                   value="0"
+                                   oninput="setGlobalCostSetting('vialCost10ml', this.value)"
+                                   class="w-full bg-obsidian text-white px-3 py-2 rounded-xl border border-white/15 focus:border-gold focus:outline-none text-xs font-heading font-bold">
+                        </div>
+                    </div>
+
+                    <!-- Buscador + Respaldo Privado de Costos -->
+                    <div class="pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="relative flex-1 max-w-md">
+                            <i class="fa-solid fa-magnifying-glass text-gold text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                            <input type="text"
+                                   id="admin-costs-search-input"
+                                   oninput="filterAdminCostsPerfumes(this.value)"
+                                   placeholder="Filtrar perfume..."
+                                   class="w-full bg-obsidian text-white placeholder-gray-500 pl-9 pr-9 py-2 rounded-xl border border-white/15 focus:border-gold focus:outline-none text-xs font-heading">
+                            <button type="button"
+                                    id="admin-costs-search-clear"
+                                    onclick="clearAdminCostsSearch()"
+                                    aria-label="Limpiar búsqueda de costos"
+                                    class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gold">
+                                <i class="fa-solid fa-xmark text-xs"></i>
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-4 text-[11px]">
+                            <button type="button" onclick="exportPrivateCostsJson()" class="text-gold hover:underline flex items-center gap-1 font-heading font-semibold" title="Guardalo solo en tu PC/celular, no subir a la web">
+                                <i class="fa-solid fa-file-shield"></i> Respaldo privado (.json)
+                            </button>
+                            <label class="text-gold hover:underline cursor-pointer flex items-center gap-1 font-heading font-semibold">
+                                <i class="fa-solid fa-file-import"></i> Importar costos (.json)
+                                <input type="file" accept=".json" class="hidden" onchange="importPrivateCostsJson(event)">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lista Privada de Costos y Ganancias por Perfume -->
+                <div id="admin-costs-list" class="space-y-4"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====================================================
+         MODAL PARA AGREGAR NUEVO PERFUME CON FOTO ORIGINAL (SOLO ADMIN)
+    ==================================================== -->
+    <div id="add-perfume-modal" class="fixed inset-0 z-[60] modal-backdrop flex items-center justify-center p-4 overflow-y-auto hidden" onclick="if(event.target.id==='add-perfume-modal') closeAddPerfumeModal()">
+        <div class="bg-white rounded-3xl max-w-md w-full border border-gold/50 shadow-2xl overflow-hidden my-8" onclick="event.stopPropagation()">
+            <div class="bg-obsidian text-white px-6 py-4 flex items-center justify-between border-b border-gold/40">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-spray-can-sparkles text-gold"></i>
+                    <h3 class="font-heading font-bold text-sm uppercase tracking-wider">Agregar Perfume al Catálogo</h3>
+                </div>
+                <button type="button" onclick="closeAddPerfumeModal()" class="w-8 h-8 rounded-full bg-white/10 text-white hover:text-gold flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+            <form onsubmit="saveNewPerfume(event)" class="p-6 space-y-4 text-xs sm:text-sm text-obsidian">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-heading font-bold text-xs text-obsidian mb-1">Marca *</label>
+                        <input type="text" id="new-brand" required placeholder="Ej: Lattafa, Afnan" class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-gold focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-heading font-bold text-xs text-obsidian mb-1">Categoría *</label>
+                        <select id="new-gender" class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-gold focus:outline-none bg-white">
+                            <option value="Masculinos">Masculino</option>
+                            <option value="Femeninos">Femenino</option>
+                            <option value="Unisex">Unisex</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-heading font-bold text-xs text-obsidian mb-1">Nombre del Perfume *</label>
+                    <input type="text" id="new-name" required placeholder="Ej: Lattafa Khamrah" class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-gold focus:outline-none">
+                </div>
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div>
+                        <label class="block font-heading font-bold text-[11px] text-obsidian mb-1">Decant 5ml ($) *</label>
+                        <input type="number" id="new-price5" required placeholder="5500" class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-gold focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-heading font-bold text-[11px] text-obsidian mb-1">Decant 10ml ($) *</label>
+                        <input type="number" id="new-price10" required placeholder="9000" class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-gold focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-heading font-bold text-[11px] text-gray-500 mb-1">Sellado ($)</label>
+                        <input type="number" id="new-sealed" placeholder="Opcional" class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-gold focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div>
+                        <label class="block font-heading font-bold text-[11px] text-obsidian mb-1">Stock 5ml *</label>
+                        <input type="number" id="new-stock5" min="0" value="10" required class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-gold focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-heading font-bold text-[11px] text-obsidian mb-1">Stock 10ml *</label>
+                        <input type="number" id="new-stock10" min="0" value="10" required class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-gold focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-heading font-bold text-[11px] text-obsidian mb-1">Stock Sellado *</label>
+                        <input type="number" id="new-stock-sealed" min="0" value="1" required class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-gold focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-heading font-bold text-xs text-obsidian mb-1">Descripción *</label>
+                    <textarea id="new-notes" required rows="3" placeholder="Notas olfativas y estilo de la fragancia..." class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-gold focus:outline-none"></textarea>
+                </div>
+                <div>
+                    <label class="block font-heading font-bold text-xs text-obsidian mb-1">Foto del Perfume (Opcional)</label>
+                    <input type="file" id="new-photo" accept="image/*" class="w-full text-xs text-gray-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-heading file:font-bold file:bg-alabaster file:text-obsidian hover:file:bg-gold/20">
+                </div>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-red-50/70 border border-red-200 cursor-pointer select-none">
+                    <input type="checkbox" id="new-is-new" class="w-4 h-4 accent-red-600 rounded cursor-pointer">
+                    <span class="font-heading font-bold text-xs text-obsidian flex items-center gap-2">
+                        <span>Marcar como NUEVO</span>
+                        <span class="px-1.5 py-0.5 rounded bg-red-600 text-white font-heading font-extrabold text-[9px] uppercase tracking-wider leading-none">NUEVO</span>
+                    </span>
+                </label>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeAddPerfumeModal()" class="px-4 py-2.5 rounded-xl border border-gray-200 font-heading font-semibold text-xs text-gray-600">Cancelar</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-obsidian text-gold font-heading font-bold text-xs uppercase tracking-wider hover:bg-gold hover:text-obsidian transition-colors">Guardar Perfume</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ====================================================
+         MODAL PARA EDITAR PERFUME EXISTENTE (SOLO ADMIN)
+    ==================================================== -->
+    <div id="edit-perfume-modal" class="fixed inset-0 z-[60] hidden modal-backdrop flex items-center justify-center p-4 overflow-y-auto" onclick="if(event.target.id==='edit-perfume-modal') closeEditPerfumeModal()">
+        <div class="bg-white rounded-3xl max-w-md w-full border border-gold/50 shadow-2xl overflow-hidden my-8" onclick="event.stopPropagation()">
+            <div class="bg-obsidian text-white px-6 py-4 flex items-center justify-between border-b border-gold/40">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-pen-to-square text-gold"></i>
+                    <h3 class="font-heading font-bold text-sm uppercase tracking-wider">Editar Perfume</h3>
+                </div>
+                <button type="button" onclick="closeEditPerfumeModal()" class="w-8 h-8 rounded-full bg-white/10 text-white hover:text-gold flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+            <form onsubmit="saveEditedPerfume(event)" class="p-6 space-y-4 text-xs sm:text-sm text-obsidian">
+                <input type="hidden" id="edit-id">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-heading font-bold text-xs text-obsidian mb-1">Marca *</label>
+                        <input type="text" id="edit-brand" required class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-gold focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-heading font-bold text-xs text-obsidian mb-1">Categoría *</label>
+                        <select id="edit-gender" class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-gold focus:outline-none bg-white">
+                            <option value="Masculinos">Masculino</option>
+                            <option value="Femeninos">Femenino</option>
+                            <option value="Unisex">Unisex</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-heading font-bold text-xs text-obsidian mb-1">Nombre del Perfume *</label>
+                    <input type="text" id="edit-name" required class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-gold focus:outline-none">
+                </div>
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div>
+                        <label class="block font-heading font-bold text-[11px] text-obsidian mb-1">Decant 5ml ($) *</label>
+                        <input type="number" id="edit-price5" required class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-gold focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-heading font-bold text-[11px] text-obsidian mb-1">Decant 10ml ($) *</label>
+                        <input type="number" id="edit-price10" required class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-gold focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-heading font-bold text-[11px] text-gray-500 mb-1">Sellado ($)</label>
+                        <input type="number" id="edit-sealed" class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-gold focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div>
+                        <label class="block font-heading font-bold text-[11px] text-obsidian mb-1">Stock 5ml *</label>
+                        <input type="number" id="edit-stock5" min="0" required class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-gold focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-heading font-bold text-[11px] text-obsidian mb-1">Stock 10ml *</label>
+                        <input type="number" id="edit-stock10" min="0" required class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-gold focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-heading font-bold text-[11px] text-obsidian mb-1">Stock Sellado *</label>
+                        <input type="number" id="edit-stock-sealed" min="0" required class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-gold focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-heading font-bold text-xs text-obsidian mb-1">Descripción *</label>
+                    <textarea id="edit-notes" required rows="3" class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-gold focus:outline-none"></textarea>
+                </div>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-red-50/70 border border-red-200 cursor-pointer select-none">
+                    <input type="checkbox" id="edit-is-new" class="w-4 h-4 accent-red-600 rounded cursor-pointer">
+                    <span class="font-heading font-bold text-xs text-obsidian flex items-center gap-2">
+                        <span>Marcar como NUEVO</span>
+                        <span class="px-1.5 py-0.5 rounded bg-red-600 text-white font-heading font-extrabold text-[9px] uppercase tracking-wider leading-none">NUEVO</span>
+                    </span>
+                </label>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeEditPerfumeModal()" class="px-4 py-2.5 rounded-xl border border-gray-200 font-heading font-semibold text-xs text-gray-600">Cancelar</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-obsidian text-gold font-heading font-bold text-xs uppercase tracking-wider hover:bg-gold hover:text-obsidian transition-colors">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Hidden File Input for Quick Photo Replacement (Solo usado desde el Panel Privado) -->
+    <input type="file" id="quick-photo-input" accept="image/*" class="hidden" onchange="handleQuickPhotoSelected(event)">
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-6 right-6 z-[70] bg-obsidian text-white px-5 py-3 rounded-xl border border-gold shadow-2xl font-heading text-xs transform transition-all duration-300 flex items-center gap-2.5 translate-y-20 opacity-0 pointer-events-none">
+        <i class="fa-solid fa-circle-check text-gold text-base"></i>
+        <span id="toast-text"></span>
+    </div>
+
+    <!-- Estado Embebido Opcional -->
+    <script id="embedded-catalog-state"></script>
+
+    <!-- Logo Oficial en Base64 + Datos de la Tienda y del Catálogo -->
+    <script src="./data/brand-logo.js"></script>
+    <script src="./data/store-config.js"></script>
+    <script src="./data/catalog.js"></script>
+
+    <!-- Servicios de Persistencia -->
+    <script src="./js/services/storage.js"></script>
+
+    <!-- Componentes Visuales -->
+    <script src="./js/components/bottle-illustrations.js"></script>
+    <script src="./js/components/ui-feedback.js"></script>
+    <script src="./js/components/catalog-view.js"></script>
+    <script src="./js/components/product-modal.js"></script>
+    <script src="./js/components/admin-panel.js"></script>
+    <script src="./js/components/admin-costs.js"></script>
+    <script src="./js/components/video-demo.js"></script>
+
+    <!-- Inicialización de la Aplicación y Sincronización Opcional en la Nube -->
+    <script src="./js/app.js"></script>
+    <script src="./js/services/cloud-sync.js"></script>
+</body>
+</html>

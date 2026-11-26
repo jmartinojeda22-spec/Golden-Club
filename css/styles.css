@@ -1,0 +1,71 @@
+body {
+    font-family: 'Roboto', sans-serif;
+    background-color: #FFFFFF;
+    color: #111111;
+    overflow-x: hidden;
+}
+
+h1, h2, h3, h4, .font-heading {
+    font-family: 'Montserrat', sans-serif;
+}
+
+.font-luxury {
+    font-family: 'Cinzel', serif;
+}
+
+/* Metallic Gold Gradient Fills */
+.gold-gradient-text {
+    background: linear-gradient(135deg, #ECC86A 0%, #D4AF37 45%, #9E7719 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.gold-gradient-bg {
+    background: linear-gradient(135deg, #F0CF75 0%, #D4AF37 50%, #B08822 100%);
+}
+
+.gold-border-gradient {
+    border-image: linear-gradient(135deg, #ECC86A, #D4AF37, #8F6614) 1;
+}
+
+/* Product Cards Subtle Transitions */
+.perfume-card {
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.perfume-card:hover {
+    transform: translateY(-6px);
+}
+
+/* Modal Blur */
+.modal-backdrop {
+    background: rgba(13, 7, 5, 0.65);
+    backdrop-filter: blur(8px);
+}
+
+/* Subtle Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #F8F9FA;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #D4AF37;
+    border-radius: 4px;
+}
+
+@keyframes subtleFloat {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-6px);
+    }
+}
+
+.animate-subtle-float {
+    animation: subtleFloat 5s ease-in-out infinite;
+}
