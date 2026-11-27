@@ -15,6 +15,9 @@ window.addEventListener('DOMContentLoaded', () => {
     if (typeof initDemoVideo === 'function') {
         initDemoVideo();
     }
+    if (typeof initCart === 'function') {
+        initCart();
+    }
 
     // Configura los accesos privados ocultos (5 toques en footer y ruta /admin o #admin)
     setupSecretFooterTrigger();

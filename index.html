@@ -454,17 +454,11 @@
                         </div>
                         <h3 id="modal-title" class="font-heading font-extrabold text-base sm:text-lg text-obsidian leading-snug"></h3>
                         <p id="modal-notes" class="text-[11px] text-gray-600 leading-snug line-clamp-3"></p>
-                        <!-- Reference Sealed Bottle Price -->
-                        <div id="modal-sealed-wrapper" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-alabaster border border-gray-200">
-                            <i class="fa-solid fa-tag text-gold text-[10px]"></i>
-                            <span class="text-[10px] text-gray-500">Botella Sellada (Ref.):</span>
-                            <strong id="modal-bottle-price" class="font-heading font-bold text-[11px] text-obsidian"></strong>
-                        </div>
                     </div>
                 </div>
 
-                <!-- Decant Size Options (5ml or 10ml) -->
-                <div class="pt-1">
+                <!-- Presentation & Size Options (5ml, 10ml, Botella Sellada) -->
+                <div class="pt-1 space-y-2">
                     <div class="grid grid-cols-2 gap-2.5">
                         <!-- Option 5ml -->
                         <button type="button" id="btn-size-5ml" onclick="selectDecantSize('5ml')" class="relative p-2.5 sm:p-3 rounded-xl border-2 border-gray-200 bg-white text-left transition-all duration-200 focus:outline-none hover:border-gray-300">
@@ -477,8 +471,11 @@
                                     <i class="fa-solid fa-check hidden text-[9px]"></i>
                                 </span>
                             </div>
-                            <p class="text-[10px] text-gray-500 leading-tight mb-1">~70 a 75 atomizaciones en vidrio</p>
-                            <div id="modal-price-5ml" class="font-heading font-black text-base sm:text-lg text-obsidian"></div>
+                            <p class="text-[10px] text-gray-500 leading-tight mb-1">~70 a 75 atomizaciones</p>
+                            <div class="flex items-baseline justify-between gap-1">
+                                <div id="modal-price-5ml" class="font-heading font-black text-base sm:text-lg text-obsidian"></div>
+                                <span id="modal-stock-5ml" class="text-[9px] font-heading font-semibold text-emerald-700"></span>
+                            </div>
                         </button>
 
                         <!-- Option 10ml -->
@@ -492,28 +489,74 @@
                                     <i class="fa-solid fa-check text-[9px]"></i>
                                 </span>
                             </div>
-                            <p class="text-[10px] text-gray-500 leading-tight mb-1">~140 a 150 atomizaciones en vidrio</p>
-                            <div id="modal-price-10ml" class="font-heading font-black text-base sm:text-lg text-obsidian"></div>
+                            <p class="text-[10px] text-gray-500 leading-tight mb-1">~140 a 150 atomizaciones</p>
+                            <div class="flex items-baseline justify-between gap-1">
+                                <div id="modal-price-10ml" class="font-heading font-black text-base sm:text-lg text-obsidian"></div>
+                                <span id="modal-stock-10ml" class="text-[9px] font-heading font-semibold text-emerald-700"></span>
+                            </div>
                         </button>
                     </div>
+
+                    <!-- Option Botella Sellada -->
+                    <button type="button" id="btn-size-sealed" onclick="selectDecantSize('sealed')" class="relative w-full px-3 py-2 rounded-xl border-2 border-gray-200 bg-white text-left transition-all duration-200 focus:outline-none hover:border-gray-300">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span id="check-icon-sealed" class="w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-check hidden text-[9px]"></i>
+                                </span>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="font-heading font-extrabold text-xs text-obsidian">Botella Sellada</span>
+                                        <span class="text-[10px] text-gray-500">Original en caja cerrada</span>
+                                    </div>
+                                    <span id="modal-stock-sealed" class="text-[9px] font-heading font-semibold text-emerald-700"></span>
+                                </div>
+                            </div>
+                            <div id="modal-price-sealed" class="font-heading font-black text-sm sm:text-base text-obsidian shrink-0"></div>
+                        </div>
+                    </button>
                 </div>
 
-                <!-- Action Buttons (WhatsApp & Mercado Pago) -->
+                <!-- Quantity Selector & Action Buttons -->
                 <div id="modal-actions-section" class="space-y-2.5 pt-2.5 border-t border-gray-100">
-                    <div class="flex items-center justify-between gap-2 text-[11px] text-gray-500">
-                        <span class="truncate">Medida seleccionada: <strong id="summary-selection" class="text-obsidian font-heading"></strong></span>
-                        <span class="shrink-0">Total: <strong id="summary-price" class="text-gold-dark font-heading text-xs sm:text-sm"></strong></span>
+                    <!-- Cantidad + Stock disponible -->
+                    <div class="flex items-center justify-between gap-2 bg-alabaster px-3 py-2 rounded-xl border border-gray-200/80">
+                        <div class="min-w-0">
+                            <span class="font-heading font-bold text-[11px] uppercase tracking-wider text-obsidian block">Cantidad</span>
+                            <span id="modal-stock-hint" class="text-[10px] font-heading font-semibold text-gray-500 block"></span>
+                        </div>
+                        <div class="inline-flex items-center gap-1.5 bg-white border border-gray-200 rounded-xl p-1 shrink-0">
+                            <button type="button" id="modal-qty-minus" onclick="changeModalQuantity(-1)" aria-label="Disminuir cantidad" class="w-7 h-7 rounded-lg bg-alabaster hover:bg-obsidian hover:text-gold disabled:opacity-40 disabled:cursor-not-allowed text-obsidian font-heading font-extrabold text-sm flex items-center justify-center transition-colors">
+                                -
+                            </button>
+                            <span id="modal-qty-value" class="min-w-[26px] text-center font-heading font-black text-sm text-obsidian">1</span>
+                            <button type="button" id="modal-qty-plus" onclick="changeModalQuantity(1)" aria-label="Aumentar cantidad" class="w-7 h-7 rounded-lg bg-alabaster hover:bg-obsidian hover:text-gold disabled:opacity-40 disabled:cursor-not-allowed text-obsidian font-heading font-extrabold text-sm flex items-center justify-center transition-colors">
+                                +
+                            </button>
+                        </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <a id="btn-whatsapp-order" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-3 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-heading font-bold text-[11px] sm:text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all">
-                            <i class="fa-brands fa-whatsapp text-base"></i>
-                            <span>Pedir por WhatsApp</span>
+                    <div class="flex items-center justify-between gap-2 text-[11px] text-gray-500">
+                        <span class="truncate">Selección: <strong id="summary-selection" class="text-obsidian font-heading"></strong></span>
+                        <span class="shrink-0">Subtotal: <strong id="summary-price" class="text-gold-dark font-heading text-xs sm:text-sm"></strong></span>
+                    </div>
+
+                    <!-- Primary Action: Agregar al carrito -->
+                    <button type="button" id="btn-add-to-cart" onclick="addCurrentSelectionToCart()" class="w-full py-3 px-4 rounded-xl bg-obsidian hover:bg-gold text-gold hover:text-obsidian border border-gold font-heading font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-luxury transition-all duration-200 cursor-pointer">
+                        <i class="fa-solid fa-bag-shopping text-sm"></i>
+                        <span id="btn-add-to-cart-label">Agregar al carrito</span>
+                    </button>
+
+                    <!-- Secondary Discreet Actions: Quick WhatsApp & Mercado Pago -->
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 pt-0.5">
+                        <a id="btn-whatsapp-order" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 py-2 px-3 rounded-xl border border-[#25D366]/40 bg-[#25D366]/5 hover:bg-[#25D366]/15 text-[#178a43] font-heading font-bold text-[10px] sm:text-[11px] flex items-center justify-center gap-1.5 transition-colors text-center">
+                            <i class="fa-brands fa-whatsapp text-sm shrink-0"></i>
+                            <span>Compra rápida solo de este producto por WhatsApp</span>
                         </a>
 
-                        <button type="button" onclick="toggleMercadoPagoPanel()" class="w-full py-2.5 px-3 rounded-xl bg-[#009EE3] hover:bg-[#0089c7] text-white font-heading font-bold text-[11px] sm:text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all">
-                            <i class="fa-solid fa-handshake-simple text-sm"></i>
-                            <span>Pagar con Mercado Pago</span>
+                        <button type="button" onclick="toggleMercadoPagoPanel()" class="py-2 px-3 rounded-xl border border-[#009EE3]/35 bg-[#009EE3]/5 hover:bg-[#009EE3]/15 text-[#007eb5] font-heading font-bold text-[10px] sm:text-[11px] flex items-center justify-center gap-1.5 transition-colors shrink-0">
+                            <i class="fa-solid fa-building-columns text-xs"></i>
+                            <span>Mercado Pago</span>
                         </button>
                     </div>
 
@@ -1073,8 +1116,102 @@
     <!-- Hidden File Input for Quick Photo Replacement (Solo usado desde el Panel Privado) -->
     <input type="file" id="quick-photo-input" accept="image/*" class="hidden" onchange="handleQuickPhotoSelected(event)">
 
+    <!-- ====================================================
+         BOTÓN FLOTANTE Y PANEL LATERAL DEL CARRITO DE COMPRAS
+    ==================================================== -->
+    <button type="button"
+            id="floating-cart-btn"
+            onclick="openCartDrawer()"
+            aria-label="Abrir carrito de compras"
+            class="fixed bottom-5 right-5 z-40 group flex items-center gap-2.5 px-4 py-3.5 rounded-full bg-obsidian text-gold border-2 border-gold shadow-gold-glow hover:bg-gold hover:text-obsidian transition-all duration-200 cursor-pointer">
+        <span class="relative flex items-center justify-center">
+            <i class="fa-solid fa-bag-shopping text-lg"></i>
+            <span id="floating-cart-count" class="hidden absolute -top-2.5 -right-2.5 min-w-[20px] h-5 px-1 rounded-full bg-gold group-hover:bg-obsidian text-obsidian group-hover:text-gold font-heading font-black text-[10px] flex items-center justify-center border border-obsidian shadow-sm">
+                0
+            </span>
+        </span>
+        <span class="hidden sm:inline font-heading font-extrabold text-xs uppercase tracking-wider">Mi Carrito</span>
+    </button>
+
+    <!-- Slide-Over Cart Drawer -->
+    <div id="cart-drawer-backdrop" onclick="handleCartBackdropClick(event)" class="fixed inset-0 z-50 hidden modal-backdrop flex justify-end">
+        <aside id="cart-drawer" role="dialog" aria-modal="true" aria-label="Carrito de compras" class="w-full max-w-md bg-alabaster h-full shadow-2xl border-l border-gold/40 flex flex-col transform translate-x-full transition-transform duration-300">
+            <!-- Drawer Header -->
+            <div class="bg-obsidian text-white px-5 py-4 border-b border-gold/30 flex items-center justify-between gap-3 shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-full bg-gold/15 border border-gold flex items-center justify-center text-gold shrink-0">
+                        <i class="fa-solid fa-bag-shopping text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h2 class="font-heading font-extrabold text-base text-white leading-tight">Tu Pedido</h2>
+                        <span id="cart-drawer-count" class="text-[11px] font-heading font-semibold text-gold">0 productos</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" id="btn-clear-cart" onclick="clearCart()" class="hidden px-2.5 py-1.5 rounded-lg border border-white/20 hover:border-red-400 text-[10px] font-heading font-semibold text-gray-300 hover:text-red-300 transition-colors">
+                        Vaciar
+                    </button>
+                    <button type="button" onclick="closeCartDrawer()" aria-label="Cerrar carrito" class="w-8 h-8 rounded-full bg-white/10 hover:bg-gold text-white hover:text-obsidian flex items-center justify-center transition-colors">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Cart Items List -->
+            <div id="cart-items-list" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+
+            <!-- Drawer Footer (Delivery, Total, Alias MP & WhatsApp Checkout) -->
+            <div id="cart-drawer-footer" class="hidden bg-white border-t border-gray-200 p-4 space-y-3.5 shrink-0 shadow-[0_-8px_24px_rgba(13,13,13,0.06)]">
+                <!-- Selector de entrega -->
+                <div class="space-y-1.5">
+                    <span class="block text-[10px] font-heading font-bold uppercase tracking-widest text-gray-500">Forma de entrega</span>
+                    <div class="grid grid-cols-1 gap-1.5">
+                        <button type="button" id="delivery-opt-va" onclick="setCartDeliveryMethod('Retiro / Entrega en Villa Ángela')" class="w-full p-2.5 rounded-xl border-2 border-gold bg-gold/10 text-left transition-all flex items-center gap-2.5">
+                            <i class="fa-solid fa-location-dot text-gold-dark text-sm shrink-0"></i>
+                            <div class="min-w-0">
+                                <span class="block font-heading font-bold text-xs text-obsidian leading-tight">Retiro / Entrega en Villa Ángela</span>
+                                <span class="block text-[10px] text-gray-500">Coordinamos punto de entrega o envío local</span>
+                            </div>
+                        </button>
+                        <button type="button" id="delivery-opt-correo" onclick="setCartDeliveryMethod('Envío por Correo Argentino')" class="w-full p-2.5 rounded-xl border border-gray-200 bg-white hover:border-gold/60 text-left transition-all flex items-center gap-2.5">
+                            <i class="fa-solid fa-truck-fast text-gold-dark text-sm shrink-0"></i>
+                            <div class="min-w-0">
+                                <span class="block font-heading font-bold text-xs text-obsidian leading-tight">Envío por Correo Argentino</span>
+                                <span class="block text-[10px] text-gray-500">Despacho a sucursal o domicilio a todo el país</span>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Alias Mercado Pago -->
+                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#009EE3]/10 border border-[#009EE3]/30">
+                    <div class="min-w-0">
+                        <span class="block text-[9px] font-heading font-bold uppercase tracking-wider text-[#007eb5]">Alias Mercado Pago</span>
+                        <strong class="font-heading font-extrabold text-xs sm:text-sm text-obsidian tracking-wide">goldenclubmp</strong>
+                    </div>
+                    <button type="button" onclick="copyCartAliasToClipboard()" class="px-3 py-1.5 rounded-lg bg-[#009EE3] hover:bg-[#0081ba] text-white font-heading font-bold text-[11px] flex items-center gap-1.5 transition-colors shrink-0">
+                        <i class="fa-regular fa-copy"></i>
+                        <span id="cart-copy-alias-label">Copiar</span>
+                    </button>
+                </div>
+
+                <!-- Total General -->
+                <div class="flex items-baseline justify-between pt-1 border-t border-gray-100">
+                    <span class="font-heading font-bold text-xs uppercase tracking-wider text-gray-500">Total del pedido</span>
+                    <strong id="cart-total-price" class="font-heading font-black text-xl text-obsidian">$0</strong>
+                </div>
+
+                <!-- Botón Principal Finalizar por WhatsApp -->
+                <a id="btn-cart-whatsapp-checkout" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-4 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-heading font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all">
+                    <i class="fa-brands fa-whatsapp text-lg"></i>
+                    <span>Finalizar pedido por WhatsApp</span>
+                </a>
+            </div>
+        </aside>
+    </div>
+
     <!-- Notification Toast -->
-    <div id="toast" class="fixed bottom-6 right-6 z-[70] bg-obsidian text-white px-5 py-3 rounded-xl border border-gold shadow-2xl font-heading text-xs transform transition-all duration-300 flex items-center gap-2.5 translate-y-20 opacity-0 pointer-events-none">
+    <div id="toast" class="fixed bottom-24 right-5 z-[70] bg-obsidian text-white px-5 py-3 rounded-xl border border-gold shadow-2xl font-heading text-xs transform transition-all duration-300 flex items-center gap-2.5 translate-y-20 opacity-0 pointer-events-none">
         <i class="fa-solid fa-circle-check text-gold text-base"></i>
         <span id="toast-text"></span>
     </div>
@@ -1094,6 +1231,7 @@
     <script src="./js/components/bottle-illustrations.js"></script>
     <script src="./js/components/ui-feedback.js"></script>
     <script src="./js/components/catalog-view.js"></script>
+    <script src="./js/components/cart.js"></script>
     <script src="./js/components/product-modal.js"></script>
     <script src="./js/components/admin-panel.js"></script>
     <script src="./js/components/admin-costs.js"></script>

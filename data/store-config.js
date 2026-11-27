@@ -21,6 +21,8 @@ window.STORE_CONFIG = {
         legacyCustom: 'golden_club_custom_perfumes',
         photos: 'golden_club_custom_photos',
         counts: 'golden_club_counts_v2',
-        demoVideo: 'golden_club_demo_video_v1'
+        demoVideo: 'golden_club_demo_video_v1',
+        cart: 'golden_club_cart_v1',
+        cartDelivery: 'golden_club_cart_delivery_v1'
     }
 };
