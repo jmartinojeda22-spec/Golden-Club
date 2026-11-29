@@ -1,7 +1,7 @@
 /**
- * Servicio de guardado directo en GitHub (fuente de origen: data/catalog.js) — Golden Club
- * - Guarda los cambios del Panel Privado directamente en data/catalog.js dentro del repositorio GitHub.
- * - Sube automáticamente fotos nuevas/reemplazadas a assets/images/perfumes/ cuando corresponde.
+ * Servicio de guardado directo en GitHub (fuente de origen: data/catalog.js y assets/images/perfumes/) — Golden Club
+ * - Sube primero las fotos nuevas/reemplazadas en Base64 limpio a assets/images/perfumes/ mediante GitHub Contents API.
+ * - Luego guarda data/catalog.js apuntando a la ruta relativa exacta (./assets/images/perfumes/...), sin blob: ni Base64.
  * - El token de GitHub NUNCA se guarda en el código: vive únicamente en localStorage del navegador del administrador.
  */
 const GITHUB_SYNC_CFG = (window.STORE_CONFIG && window.STORE_CONFIG.github) || {
@@ -14,7 +14,26 @@ const GITHUB_SYNC_CFG = (window.STORE_CONFIG && window.STORE_CONFIG.github) || {
     uploadedPhotosKey: 'golden_club_github_uploaded_photos_v1'
 };
 
+// Cola en memoria de fotos pendientes de subir a GitHub (independiente del límite de 5MB de localStorage)
+const PENDING_GITHUB_PHOTOS = {};
+const MAX_RAW_IMAGE_BYTES = 1.5 * 1024 * 1024; // >1.5 MB se optimiza automáticamente antes de subir
+const MAX_FINAL_IMAGE_BYTES = 10 * 1024 * 1024; // Tope seguro para GitHub Contents API
+
 let githubSyncQueue = Promise.resolve();
+
+function queuePendingPhotoForGitHub(perfumeId, source) {
+    if (!perfumeId || !source) return;
+    PENDING_GITHUB_PHOTOS[perfumeId] = source;
+}
+
+function clearPendingPhotoForGitHub(perfumeId) {
+    if (!perfumeId) return;
+    delete PENDING_GITHUB_PHOTOS[perfumeId];
+}
+
+function getPendingPhotoForGitHub(perfumeId) {
+    return (perfumeId && PENDING_GITHUB_PHOTOS[perfumeId]) || null;
+}
 
 function getGitHubToken() {
     try {
@@ -89,12 +108,142 @@ function slugifyPerfumePhotoName(perfume) {
     return raw || `perfume-${Date.now()}`;
 }
 
-function parseDataUrlImage(dataUrl) {
-    const match = /^data:image\/(png|jpeg|jpg|webp|gif);base64,(.+)$/i.exec(String(dataUrl || ''));
+function readBlobAsDataUrl(blob) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('No se pudo leer el archivo de imagen seleccionado.'));
+        reader.readAsDataURL(blob);
+    });
+}
+
+function stripDataUrlPrefix(dataUrl) {
+    const raw = String(dataUrl || '').trim();
+    const match = /^data:([^;,]+)(?:;[^;,]+)*;base64,([\s\S]+)$/i.exec(raw);
     if (!match) return null;
-    const rawExt = match[1].toLowerCase();
-    const ext = rawExt === 'jpeg' ? 'jpg' : rawExt;
-    return { ext, base64: match[2] };
+    const mime = match[1].toLowerCase().trim();
+    const cleanBase64 = match[2].replace(/\s+/g, '');
+    if (!cleanBase64) return null;
+    return { mime, base64: cleanBase64 };
+}
+
+function mimeToWebExtension(mime, fallbackFileName) {
+    const m = String(mime || '').toLowerCase();
+    if (m === 'image/webp') return 'webp';
+    if (m === 'image/png' || m === 'image/x-png') return 'png';
+    if (m === 'image/jpeg' || m === 'image/jpg' || m === 'image/pjpeg') return 'jpg';
+
+    const name = String(fallbackFileName || '').toLowerCase();
+    if (name.endsWith('.webp')) return 'webp';
+    if (name.endsWith('.png')) return 'png';
+    if (name.endsWith('.jpg') || name.endsWith('.jpeg')) return 'jpg';
+    return null;
+}
+
+function optimizeImageDataUrlViaCanvas(dataUrl, maxSide = 1400, quality = 0.86) {
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+            try {
+                let targetW = img.naturalWidth || img.width;
+                let targetH = img.naturalHeight || img.height;
+                if (!targetW || !targetH) {
+                    reject(new Error('La imagen seleccionada está vacía o dañada.'));
+                    return;
+                }
+                const largest = Math.max(targetW, targetH);
+                if (largest > maxSide) {
+                    const scale = maxSide / largest;
+                    targetW = Math.max(1, Math.round(targetW * scale));
+                    targetH = Math.max(1, Math.round(targetH * scale));
+                }
+
+                const canvas = document.createElement('canvas');
+                canvas.width = targetW;
+                canvas.height = targetH;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) {
+                    reject(new Error('El navegador no pudo procesar la imagen.'));
+                    return;
+                }
+                ctx.drawImage(img, 0, 0, targetW, targetH);
+
+                let outDataUrl = canvas.toDataURL('image/webp', quality);
+                if (!outDataUrl || !outDataUrl.startsWith('data:image/webp;base64,')) {
+                    // Fallback para navegadores que no codifican WebP en canvas (ej. Safari antiguo)
+                    const jpgCanvas = document.createElement('canvas');
+                    jpgCanvas.width = targetW;
+                    jpgCanvas.height = targetH;
+                    const jpgCtx = jpgCanvas.getContext('2d');
+                    jpgCtx.fillStyle = '#FFFFFF';
+                    jpgCtx.fillRect(0, 0, targetW, targetH);
+                    jpgCtx.drawImage(img, 0, 0, targetW, targetH);
+                    outDataUrl = jpgCanvas.toDataURL('image/jpeg', quality);
+                }
+                resolve(outDataUrl);
+            } catch (e) {
+                reject(new Error('No se pudo convertir la imagen seleccionada. Probá con formato JPG, PNG o WebP.'));
+            }
+        };
+        img.onerror = () => reject(new Error('El formato de la imagen no es compatible en este navegador. Probá con JPG, PNG o WebP.'));
+        img.src = dataUrl;
+    });
+}
+
+/**
+ * Convierte un File, Blob o DataURL a Base64 limpio (sin encabezado data:image/...;base64,)
+ * listo para el endpoint PUT /repos/{owner}/{repo}/contents/{path} de GitHub.
+ */
+async function prepareImageForGitHubUpload(source) {
+    let dataUrl = '';
+    let originalName = '';
+
+    if (typeof Blob !== 'undefined' && source instanceof Blob) {
+        originalName = source.name || '';
+        dataUrl = await readBlobAsDataUrl(source);
+    } else if (typeof source === 'string') {
+        dataUrl = source;
+    } else if (source && source.file instanceof Blob) {
+        originalName = source.file.name || '';
+        dataUrl = await readBlobAsDataUrl(source.file);
+    } else if (source && typeof source.dataUrl === 'string') {
+        originalName = source.fileName || '';
+        dataUrl = source.dataUrl;
+    } else {
+        throw new Error('No se recibió un archivo de imagen válido para subir.');
+    }
+
+    let parsed = stripDataUrlPrefix(dataUrl);
+    if (!parsed) {
+        throw new Error('No se pudo extraer el contenido Base64 de la imagen.');
+    }
+
+    let ext = mimeToWebExtension(parsed.mime, originalName);
+    let approxBytes = Math.floor((parsed.base64.length * 3) / 4);
+
+    // Si la foto es pesada (>1.5 MB) o viene en un formato no estándar (ej. AVIF/BMP/HEIC), la optimizamos a WebP/JPG limpio
+    if (!ext || approxBytes > MAX_RAW_IMAGE_BYTES) {
+        const optimizedDataUrl = await optimizeImageDataUrlViaCanvas(dataUrl, 1400, 0.86);
+        const optimizedParsed = stripDataUrlPrefix(optimizedDataUrl);
+        if (!optimizedParsed) {
+            throw new Error('No se pudo optimizar la imagen a Base64 limpio.');
+        }
+        dataUrl = optimizedDataUrl;
+        parsed = optimizedParsed;
+        ext = mimeToWebExtension(parsed.mime, '') || 'jpg';
+        approxBytes = Math.floor((parsed.base64.length * 3) / 4);
+    }
+
+    if (approxBytes > MAX_FINAL_IMAGE_BYTES) {
+        throw new Error(`La imagen sigue siendo demasiado pesada (${(approxBytes / (1024 * 1024)).toFixed(1)} MB). Elegí una foto menor a 10 MB.`);
+    }
+
+    return {
+        ext,
+        base64: parsed.base64,
+        previewDataUrl: dataUrl,
+        byteSize: approxBytes
+    };
 }
 
 function buildGitHubHeaders(token) {
@@ -106,24 +255,32 @@ function buildGitHubHeaders(token) {
     };
 }
 
-function formatGitHubError(status, apiMessage) {
+function formatGitHubError(status, apiMessage, targetPath) {
+    const detail = apiMessage ? ` (${apiMessage})` : '';
     if (status === 401) {
-        return 'Token de GitHub inválido o vencido. Generá uno nuevo y volvé a conectarlo.';
+        return `Token de GitHub inválido o vencido [HTTP 401]${detail}. Generá uno nuevo y volvé a conectarlo.`;
     }
     if (status === 403) {
-        return 'Permisos insuficientes en GitHub. Asegurate de dar acceso "Contents: Read and write" al repositorio Golden-Club.';
+        return `Permisos insuficientes en GitHub [HTTP 403]${detail}. Activá "Contents: Read and write" en el repositorio Golden-Club.`;
     }
     if (status === 404) {
-        return `No se encontró el repositorio o archivo (${GITHUB_SYNC_CFG.owner}/${GITHUB_SYNC_CFG.repo}/${GITHUB_SYNC_CFG.catalogPath}). Verificá los permisos del token.`;
+        return `No se encontró el repositorio o la ruta "${targetPath || GITHUB_SYNC_CFG.catalogPath}" [HTTP 404]${detail}. Verificá los permisos del token.`;
     }
     if (status === 409) {
-        return 'Hubo un conflicto de versión en GitHub. Tocá "Guardar cambios" nuevamente.';
+        return `Conflicto de SHA/versión en GitHub al guardar "${targetPath || ''}" [HTTP 409]${detail}. Tocá "Guardar cambios" nuevamente.`;
     }
-    return apiMessage || `Error de GitHub (HTTP ${status}).`;
+    if (status === 413) {
+        return `El archivo supera el tamaño máximo permitido por GitHub [HTTP 413]${detail}. Probá con una foto más liviana.`;
+    }
+    if (status === 422) {
+        return `GitHub rechazó la subida de "${targetPath || ''}" por validación o conflicto de SHA [HTTP 422]${detail}.`;
+    }
+    return `Error de GitHub [HTTP ${status}]${detail}.`;
 }
 
 async function getGitHubFileMeta(path, token) {
-    const url = `https://api.github.com/repos/${GITHUB_SYNC_CFG.owner}/${GITHUB_SYNC_CFG.repo}/contents/${path}?ref=${encodeURIComponent(GITHUB_SYNC_CFG.branch)}&_t=${Date.now()}`;
+    const encodedPath = String(path).split('/').map(encodeURIComponent).join('/');
+    const url = `https://api.github.com/repos/${GITHUB_SYNC_CFG.owner}/${GITHUB_SYNC_CFG.repo}/contents/${encodedPath}?ref=${encodeURIComponent(GITHUB_SYNC_CFG.branch)}&_t=${Date.now()}`;
     const res = await fetch(url, {
         method: 'GET',
         headers: {
@@ -139,7 +296,7 @@ async function getGitHubFileMeta(path, token) {
     }
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-        const err = new Error(formatGitHubError(res.status, data && data.message));
+        const err = new Error(formatGitHubError(res.status, data && data.message, path));
         err.status = res.status;
         throw err;
     }
@@ -147,11 +304,18 @@ async function getGitHubFileMeta(path, token) {
 }
 
 async function putGitHubFile(path, base64Content, commitMessage, token, attempt = 0) {
+    const cleanBase64 = String(base64Content || '').replace(/\s+/g, '');
+    if (!cleanBase64) {
+        throw new Error(`Contenido vacío al intentar subir "${path}" a GitHub.`);
+    }
+
+    // Siempre consultamos primero con GET si el archivo ya existe para obtener su SHA y evitar error 422
     const meta = await getGitHubFileMeta(path, token);
-    const url = `https://api.github.com/repos/${GITHUB_SYNC_CFG.owner}/${GITHUB_SYNC_CFG.repo}/contents/${path}`;
+    const encodedPath = String(path).split('/').map(encodeURIComponent).join('/');
+    const url = `https://api.github.com/repos/${GITHUB_SYNC_CFG.owner}/${GITHUB_SYNC_CFG.repo}/contents/${encodedPath}`;
     const payload = {
         message: commitMessage,
-        content: base64Content,
+        content: cleanBase64,
         branch: GITHUB_SYNC_CFG.branch
     };
     if (meta.exists && meta.sha) {
@@ -165,11 +329,14 @@ async function putGitHubFile(path, base64Content, commitMessage, token, attempt 
     });
 
     const data = await res.json().catch(() => ({}));
-    if (res.status === 409 && attempt < 1) {
-        return putGitHubFile(path, base64Content, commitMessage, token, attempt + 1);
+    const apiMsg = data && data.message ? String(data.message) : '';
+    const isShaConflict = res.status === 409 || (res.status === 422 && /sha/i.test(apiMsg));
+
+    if (isShaConflict && attempt < 1) {
+        return putGitHubFile(path, cleanBase64, commitMessage, token, attempt + 1);
     }
     if (!res.ok) {
-        const err = new Error(formatGitHubError(res.status, data && data.message));
+        const err = new Error(formatGitHubError(res.status, apiMsg, path));
         err.status = res.status;
         throw err;
     }
@@ -195,7 +362,7 @@ async function testGitHubConnection(tokenOverride) {
         });
         const repoData = await repoRes.json().catch(() => ({}));
         if (!repoRes.ok) {
-            return { ok: false, message: formatGitHubError(repoRes.status, repoData && repoData.message) };
+            return { ok: false, message: formatGitHubError(repoRes.status, repoData && repoData.message, GITHUB_SYNC_CFG.repo) };
         }
         if (repoData.permissions && repoData.permissions.push === false) {
             return {
@@ -240,54 +407,121 @@ function updateCloudSyncBadge(text, state) {
     }
 }
 
-async function publishCatalogToGitHub(perfumesList, commitReason) {
+/**
+ * Publica cambios en GitHub respetando orden estricto:
+ * 1) Sube primero cualquier imagen nueva/editada a assets/images/perfumes/<slug>-<timestamp>.<ext>
+ * 2) Actualiza la ruta relativa exacta (./assets/images/perfumes/...) en el perfume
+ * 3) Hace commit de data/catalog.js una vez confirmadas todas las imágenes en el repositorio
+ */
+async function publishCatalogToGitHub(perfumesList, commitReason, options) {
     const token = getGitHubToken();
     if (!token) {
         return { ok: false, notConfigured: true };
     }
 
-    const runTask = async () => {
-        updateCloudSyncBadge('Guardando en GitHub...', 'busy');
+    const opts = options || {};
+    const notifyProgress = typeof opts.onProgress === 'function' ? opts.onProgress : () => {};
 
+    // Si vino una foto directa en options.pendingPhoto, la encolamos en memoria antes de ejecutar
+    if (opts.pendingPhoto && opts.pendingPhoto.perfumeId && opts.pendingPhoto.source) {
+        queuePendingPhotoForGitHub(opts.pendingPhoto.perfumeId, opts.pendingPhoto.source);
+    }
+
+    const runTask = async () => {
         const workingList = normalizePerfumesList(perfumesList || loadPerfumesCatalog()).map(item => ({ ...item }));
         const customPhotos = getAllCustomPhotos();
         const uploadedRegistry = getUploadedPhotoRegistry();
+        const uploadedPaths = [];
         let uploadedPhotosCount = 0;
 
-        // Sube automáticamente cualquier foto nueva o reemplazada que aún no se haya publicado en GitHub
+        // Detecta qué perfumes tienen una imagen nueva pendiente (en memoria o en localStorage)
+        const pendingUploads = [];
         for (let i = 0; i < workingList.length; i++) {
             const perfume = workingList[i];
-            const dataUrl = customPhotos[perfume.id];
-            if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) continue;
-
-            const sig = simpleDataUrlSignature(dataUrl);
-            const alreadyEntry = uploadedRegistry[perfume.id];
-            if (alreadyEntry && alreadyEntry.sig === sig && alreadyEntry.path) {
-                perfume.image = `./${alreadyEntry.path}`;
+            const memSource = getPendingPhotoForGitHub(perfume.id);
+            if (memSource) {
+                pendingUploads.push({ perfume, source: memSource, fromMemory: true });
                 continue;
             }
 
-            const parsed = parseDataUrlImage(dataUrl);
-            if (!parsed) continue;
+            const storedDataUrl = customPhotos[perfume.id];
+            if (storedDataUrl && typeof storedDataUrl === 'string' && storedDataUrl.startsWith('data:image/')) {
+                const sig = simpleDataUrlSignature(storedDataUrl);
+                const alreadyEntry = uploadedRegistry[perfume.id];
+                if (alreadyEntry && alreadyEntry.sig === sig && alreadyEntry.path) {
+                    perfume.image = `./${alreadyEntry.path}`;
+                    if (typeof setSessionPhotoPreview === 'function') {
+                        setSessionPhotoPreview(perfume.id, storedDataUrl);
+                    }
+                    if (typeof removeCustomPhoto === 'function') {
+                        removeCustomPhoto(perfume.id);
+                    }
+                    continue;
+                }
+                pendingUploads.push({ perfume, source: storedDataUrl, fromMemory: false });
+            }
+        }
 
+        // PASO 1: Subir físicamente cada imagen nueva a assets/images/perfumes/ ANTES de actualizar data/catalog.js
+        for (let i = 0; i < pendingUploads.length; i++) {
+            const { perfume, source } = pendingUploads[i];
+
+            updateCloudSyncBadge('Subiendo imagen a GitHub...', 'busy');
+            notifyProgress('uploading-image', {
+                perfumeName: perfume.name,
+                index: i + 1,
+                total: pendingUploads.length
+            });
+
+            const prepared = await prepareImageForGitHubUpload(source);
             const slug = slugifyPerfumePhotoName(perfume);
-            const repoImgPath = `${GITHUB_SYNC_CFG.imagesDir}/${slug}.${parsed.ext}`;
+            const uniqueFileName = `${slug}-${Date.now()}.${prepared.ext}`;
+            const repoImgPath = `${GITHUB_SYNC_CFG.imagesDir}/${uniqueFileName}`;
+
+            notifyProgress('uploading-image', {
+                perfumeName: perfume.name,
+                repoImgPath,
+                index: i + 1,
+                total: pendingUploads.length
+            });
 
             await putGitHubFile(
                 repoImgPath,
-                parsed.base64,
-                `Subir imagen de ${perfume.name} desde Panel Admin`,
+                prepared.base64,
+                `Subir imagen ${uniqueFileName} (${perfume.name}) desde Panel Admin`,
                 token
             );
 
+            // Confirmada la subida física en GitHub: vinculamos la ruta relativa limpia en el catálogo
             perfume.image = `./${repoImgPath}`;
-            uploadedRegistry[perfume.id] = { sig, path: repoImgPath };
+            uploadedPaths.push(perfume.image);
             uploadedPhotosCount += 1;
+
+            // Guardamos vista previa solo en RAM (para verla durante los ~30s de compilación) y liberamos localStorage
+            if (typeof setSessionPhotoPreview === 'function') {
+                setSessionPhotoPreview(perfume.id, prepared.previewDataUrl);
+            }
+            if (typeof removeCustomPhoto === 'function') {
+                removeCustomPhoto(perfume.id);
+            }
+            clearPendingPhotoForGitHub(perfume.id);
+
+            uploadedRegistry[perfume.id] = {
+                sig: simpleDataUrlSignature(prepared.previewDataUrl),
+                path: repoImgPath
+            };
         }
 
         if (uploadedPhotosCount > 0) {
             saveUploadedPhotoRegistry(uploadedRegistry);
         }
+
+        // PASO 2: Recién ahora hacemos commit de data/catalog.js con todas las imágenes ya existentes en el repo
+        updateCloudSyncBadge('Guardando catálogo en GitHub...', 'busy');
+        notifyProgress('saving-catalog', {
+            catalogPath: GITHUB_SYNC_CFG.catalogPath,
+            uploadedPhotosCount
+        });
 
         const { fileContent, timestamp, catalogList } = buildCatalogJsFileContent(workingList);
         const reason = commitReason ? ` (${commitReason})` : '';
@@ -300,12 +534,13 @@ async function publishCatalogToGitHub(perfumesList, commitReason) {
             token
         );
 
-        // Sincroniza el estado local con la versión exacta publicada en GitHub
-        AppState.perfumes = normalizePerfumesList(catalogList);
-        try {
-            localStorage.setItem(CATALOG_STORAGE_KEY, JSON.stringify(AppState.perfumes));
-            localStorage.setItem(CATALOG_UPDATED_AT_KEY, String(Date.parse(timestamp) || Date.now()));
-        } catch (e) {}
+        // Sincroniza el estado vivo en memoria con la versión exacta publicada en GitHub (sin persistir catálogo en localStorage)
+        window.CATALOG_UPDATED_AT = timestamp;
+        window.CATALOG_PERFUMES = catalogList;
+        if (typeof rebuildDefaultPerfumeMap === 'function') {
+            rebuildDefaultPerfumeMap(catalogList);
+        }
+        savePerfumesCatalog(catalogList);
 
         updateCloudSyncBadge('✓ Guardado en GitHub (data/catalog.js)', 'ok');
 
@@ -314,6 +549,7 @@ async function publishCatalogToGitHub(perfumesList, commitReason) {
             commitSha: putResult && putResult.commit ? putResult.commit.sha : null,
             htmlUrl: putResult && putResult.commit ? putResult.commit.html_url : null,
             uploadedPhotosCount,
+            uploadedPaths,
             catalogList: AppState.perfumes
         };
     };
@@ -356,16 +592,21 @@ async function pullCatalogFromGitHub() {
         }
 
         const tsMatch = rawJs.match(/window\.CATALOG_UPDATED_AT\s*=\s*['"]([^'"]+)['"]/);
-        const parsedTs = tsMatch ? Date.parse(tsMatch[1]) : Date.now();
+        if (tsMatch) {
+            window.CATALOG_UPDATED_AT = tsMatch[1];
+        }
 
+        window.CATALOG_PERFUMES = parsedList;
+        if (typeof rebuildDefaultPerfumeMap === 'function') {
+            rebuildDefaultPerfumeMap(parsedList);
+        }
         const cleaned = normalizePerfumesList(parsedList);
-        AppState.perfumes = cleaned;
-        try {
-            localStorage.setItem(CATALOG_STORAGE_KEY, JSON.stringify(cleaned));
-            localStorage.setItem(CATALOG_UPDATED_AT_KEY, String(parsedTs || Date.now()));
-        } catch (e) {}
+        savePerfumesCatalog(cleaned);
 
         renderCatalog();
+        if (typeof resyncCartAfterCatalogRefresh === 'function') {
+            resyncCartAfterCatalogRefresh();
+        }
         if (typeof refreshAdminDraftFromStorage === 'function') {
             refreshAdminDraftFromStorage();
         }
@@ -490,7 +731,7 @@ async function handleConnectGitHub(event) {
 
     saveGitHubToken(token);
     updateGitHubSyncStatusUI();
-    showToast('¡GitHub conectado! Ahora tus cambios se guardarán directo en data/catalog.js.');
+    showToast('¡GitHub conectado! Ahora tus cambios y fotos se guardarán directo en el repositorio.');
 }
 
 async function handleTestGitHubConnection() {

@@ -209,40 +209,128 @@ function getDefaultPerfumeImage(perfumeId) {
     return (DEFAULT_PERFUME_MAP[perfumeId] && DEFAULT_PERFUME_MAP[perfumeId].image) || null;
 }
 
-// Carga el catálogo respetando si data/catalog.js fue actualizado más recientemente que localStorage
-function loadPerfumesCatalog() {
+// Catálogo vivo en memoria (RAM): nunca se lee ni se guarda en localStorage de los visitantes
+let liveCatalogPerfumes = null;
+
+function isCurrentBrowserAdmin() {
     try {
-        const savedFull = localStorage.getItem(CATALOG_STORAGE_KEY);
-        const fileTimestamp = window.CATALOG_UPDATED_AT ? Date.parse(window.CATALOG_UPDATED_AT) : 0;
-        const localTimestamp = parseInt(localStorage.getItem(CATALOG_UPDATED_AT_KEY) || '0', 10) || 0;
-
-        if (savedFull && (!fileTimestamp || localTimestamp >= fileTimestamp)) {
-            const parsed = normalizePerfumesList(JSON.parse(savedFull));
-            if (parsed.length > 0) return parsed;
-        }
-
-        const legacyCustom = JSON.parse(localStorage.getItem(LEGACY_CUSTOM_KEY) || '[]');
-        const cleanedLegacy = purgeMalekaFromList(legacyCustom);
-        return normalizePerfumesList([...defaultPerfumes, ...cleanedLegacy]);
+        const sessionKey = window.STORE_CONFIG && window.STORE_CONFIG.admin && window.STORE_CONFIG.admin.sessionKey;
+        return Boolean(sessionKey && localStorage.getItem(sessionKey) === 'authenticated');
     } catch (e) {
-        return normalizePerfumesList([...defaultPerfumes]);
+        return false;
     }
+}
+
+// Limpia claves heredadas del catálogo en localStorage para que ningún visitante quede con datos viejos
+function cleanupLegacyPublicCatalogStorage() {
+    try {
+        localStorage.removeItem(CATALOG_STORAGE_KEY);
+        localStorage.removeItem(CATALOG_UPDATED_AT_KEY);
+        localStorage.removeItem(LEGACY_CUSTOM_KEY);
+        if (!isCurrentBrowserAdmin()) {
+            localStorage.removeItem(PHOTOS_STORAGE_KEY);
+        }
+    } catch (e) {}
+}
+
+function rebuildDefaultPerfumeMap(list) {
+    Object.keys(DEFAULT_PERFUME_MAP).forEach(key => delete DEFAULT_PERFUME_MAP[key]);
+    (list || []).forEach(item => {
+        if (item && item.id) {
+            DEFAULT_PERFUME_MAP[item.id] = item;
+        }
+    });
+}
+
+// Carga el catálogo exclusivamente desde los archivos publicados (o el estado vivo en memoria)
+function loadPerfumesCatalog() {
+    if (Array.isArray(liveCatalogPerfumes) && liveCatalogPerfumes.length > 0) {
+        return liveCatalogPerfumes.map(item => ({ ...item }));
+    }
+    const source = Array.isArray(window.CATALOG_PERFUMES) && window.CATALOG_PERFUMES.length > 0
+        ? window.CATALOG_PERFUMES
+        : defaultPerfumes;
+    liveCatalogPerfumes = normalizePerfumesList([...source]);
+    return liveCatalogPerfumes.map(item => ({ ...item }));
 }
 
 function savePerfumesCatalog(list) {
     const cleaned = normalizePerfumesList(list);
+    liveCatalogPerfumes = cleaned;
     AppState.perfumes = cleaned;
-    try {
-        localStorage.setItem(CATALOG_STORAGE_KEY, JSON.stringify(cleaned));
-        localStorage.setItem(CATALOG_UPDATED_AT_KEY, String(Date.now()));
-    } catch (e) {}
     if (typeof window.syncStateToCloud === 'function') {
         window.syncStateToCloud();
     }
 }
 
-// Gestión de fotos personalizadas subidas desde el panel administrador
+// Descarga siempre la versión más reciente de data/catalog.js evitando caché del navegador / Instagram WebView
+async function refreshCatalogFromPublishedSource() {
+    if (window.location.protocol === 'file:') {
+        return { ok: false, skippedLocalFile: true };
+    }
+
+    try {
+        const res = await fetch(`./data/catalog.js?v=${Date.now()}`, {
+            method: 'GET',
+            cache: 'no-store',
+            headers: {
+                'Cache-Control': 'no-cache'
+            }
+        });
+        if (!res.ok) {
+            return { ok: false, status: res.status };
+        }
+
+        const rawJs = await res.text();
+        const arrayMatch = rawJs.match(/window\.CATALOG_PERFUMES\s*=\s*(\[[\s\S]*\])\s*;/);
+        if (!arrayMatch) {
+            return { ok: false, reason: 'invalid-format' };
+        }
+
+        const parsedList = JSON.parse(arrayMatch[1]);
+        if (!Array.isArray(parsedList) || parsedList.length === 0) {
+            return { ok: false, reason: 'empty-catalog' };
+        }
+
+        const tsMatch = rawJs.match(/window\.CATALOG_UPDATED_AT\s*=\s*['"]([^'"]+)['"]/);
+        if (tsMatch) {
+            window.CATALOG_UPDATED_AT = tsMatch[1];
+        }
+
+        window.CATALOG_PERFUMES = parsedList;
+        rebuildDefaultPerfumeMap(parsedList);
+
+        const cleaned = normalizePerfumesList(parsedList);
+        liveCatalogPerfumes = cleaned;
+        AppState.perfumes = cleaned;
+
+        return { ok: true, count: cleaned.length, updatedAt: window.CATALOG_UPDATED_AT || null };
+    } catch (e) {
+        return { ok: false, error: e && e.message ? e.message : 'fetch-error' };
+    }
+}
+
+// Vista previa temporal en memoria (RAM) para fotos recién subidas mientras Cloudflare Pages compila (~30s)
+const SESSION_PHOTO_PREVIEWS = {};
+
+function setSessionPhotoPreview(perfumeId, dataUrl) {
+    if (!perfumeId) return;
+    if (dataUrl) {
+        SESSION_PHOTO_PREVIEWS[perfumeId] = dataUrl;
+    } else {
+        delete SESSION_PHOTO_PREVIEWS[perfumeId];
+    }
+}
+
+function getSessionPhotoPreview(perfumeId) {
+    return (perfumeId && SESSION_PHOTO_PREVIEWS[perfumeId]) || null;
+}
+
+// Gestión de fotos personalizadas subidas desde el panel administrador (solo sesión admin; visitantes usan las rutas del repo)
 function getAllCustomPhotos() {
+    if (!isCurrentBrowserAdmin()) {
+        return EMBEDDED_STATE.photos || {};
+    }
     try {
         const stored = JSON.parse(localStorage.getItem(PHOTOS_STORAGE_KEY) || '{}');
         return { ...(EMBEDDED_STATE.photos || {}), ...stored };
@@ -256,7 +344,9 @@ function getCustomPhoto(perfumeId) {
     return all[perfumeId] || null;
 }
 
-function saveCustomPhoto(perfumeId, dataUrl) {
+function saveCustomPhoto(perfumeId, dataUrl, options) {
+    if (!perfumeId || !dataUrl) return false;
+    setSessionPhotoPreview(perfumeId, dataUrl);
     try {
         const map = getAllCustomPhotos();
         map[perfumeId] = dataUrl;
@@ -264,9 +354,35 @@ function saveCustomPhoto(perfumeId, dataUrl) {
         if (typeof window.syncStateToCloud === 'function') {
             window.syncStateToCloud();
         }
+        return true;
     } catch (e) {
-        showToast('Imagen muy pesada. Intentá con una foto más liviana.');
+        if (!options || !options.silent) {
+            showToast('Foto guardada en memoria (demasiado pesada para localStorage); se subirá directo a GitHub.');
+        }
+        return false;
     }
+}
+
+function removeCustomPhoto(perfumeId) {
+    if (!perfumeId) return;
+    try {
+        const stored = JSON.parse(localStorage.getItem(PHOTOS_STORAGE_KEY) || '{}');
+        if (stored && Object.prototype.hasOwnProperty.call(stored, perfumeId)) {
+            delete stored[perfumeId];
+            localStorage.setItem(PHOTOS_STORAGE_KEY, JSON.stringify(stored));
+        }
+    } catch (e) {}
+}
+
+// Garantiza que en data/catalog.js solo se guarden rutas relativas limpias (nunca blob: ni Base64)
+function sanitizeCatalogImagePath(rawImage) {
+    if (typeof rawImage !== 'string') return null;
+    const trimmed = rawImage.trim();
+    if (!trimmed) return null;
+    if (/^(blob:|data:)/i.test(trimmed)) return null;
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) return trimmed;
+    if (trimmed.startsWith('./')) return trimmed;
+    return './' + trimmed.replace(/^\/+/, '');
 }
 
 // Contador real de selección de medida (5ml vs 10ml) por perfume
@@ -329,7 +445,7 @@ function buildCatalogJsFileContent(listOverride, timestampOverride) {
         isNew: Boolean(item.isNew),
         notes: item.notes,
         bottleType: item.bottleType || 'afnan-9pm-night-out',
-        image: item.image || null
+        image: sanitizeCatalogImagePath(item.image)
     }));
 
     const timestamp = timestampOverride || new Date().toISOString();

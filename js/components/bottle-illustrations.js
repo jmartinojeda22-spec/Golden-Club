@@ -4,6 +4,7 @@
  */
 function renderProductVisual(perfume) {
     const imageSrc =
+        (typeof getSessionPhotoPreview === 'function' ? getSessionPhotoPreview(perfume.id) : null) ||
         getCustomPhoto(perfume.id) ||
         perfume.customPhoto ||
         perfume.image ||

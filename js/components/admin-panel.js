@@ -492,7 +492,7 @@ function setAdminSaveBanner(kind, messageHtml, autoHideMs) {
     }
 }
 
-function setAdminSaveButtonLoading(isLoading) {
+function setAdminSaveButtonLoading(isLoading, customLabel) {
     const btn = document.getElementById('btn-admin-save-changes');
     const icon = document.getElementById('btn-admin-save-icon');
     const label = document.getElementById('btn-admin-save-label');
@@ -505,45 +505,66 @@ function setAdminSaveButtonLoading(isLoading) {
         icon.className = isLoading ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-floppy-disk';
     }
     if (label) {
-        label.textContent = isLoading ? 'Guardando en GitHub...' : 'Guardar cambios';
+        label.textContent = isLoading ? (customLabel || 'Guardando en GitHub...') : 'Guardar cambios';
     }
 }
 
-async function syncAdminCatalogToSource(reason, localFallbackToast) {
+async function syncAdminCatalogToSource(reason, localFallbackToast, options) {
+    const opts = options || {};
+    if (opts.pendingPhoto && opts.pendingPhoto.perfumeId && opts.pendingPhoto.source && typeof queuePendingPhotoForGitHub === 'function') {
+        queuePendingPhotoForGitHub(opts.pendingPhoto.perfumeId, opts.pendingPhoto.source);
+    }
+
     if (typeof publishCatalogToGitHub !== 'function' || typeof isGitHubSyncConfigured !== 'function' || !isGitHubSyncConfigured()) {
         setAdminSaveBanner(
             'warning',
-            'Cambios guardados solo en este navegador. Conectá tu Token de GitHub arriba para que se registren directo en <code>data/catalog.js</code> (o tocá “Descargar archivo de stock actualizado”).',
-            9000
+            'Cambios guardados solo en este navegador. Conectá tu Token de GitHub arriba para subir las imágenes a <code>assets/images/perfumes/</code> y guardar directo en <code>data/catalog.js</code>.',
+            10000
         );
         if (localFallbackToast) showToast(localFallbackToast);
         return { ok: false, notConfigured: true };
     }
 
-    setAdminSaveButtonLoading(true);
-    setAdminSaveBanner('busy', 'Guardando cambios directamente en <code>data/catalog.js</code> en GitHub...', 0);
+    setAdminSaveButtonLoading(true, 'Preparando envío...');
+    setAdminSaveBanner('busy', 'Conectando con GitHub...', 0);
 
-    const res = await publishCatalogToGitHub(adminDraftPerfumes, reason);
+    const res = await publishCatalogToGitHub(adminDraftPerfumes, reason, {
+        pendingPhoto: opts.pendingPhoto,
+        onProgress: (step, detail) => {
+            if (step === 'uploading-image') {
+                setAdminSaveButtonLoading(true, 'Subiendo imagen...');
+                const pathHtml = detail && detail.repoImgPath
+                    ? ` (<code>${detail.repoImgPath}</code>)`
+                    : (detail && detail.perfumeName ? ` (${detail.perfumeName})` : '');
+                setAdminSaveBanner('busy', `Subiendo imagen a GitHub${pathHtml}...`, 0);
+            } else if (step === 'saving-catalog') {
+                setAdminSaveButtonLoading(true, 'Guardando catálogo...');
+                setAdminSaveBanner('busy', 'Guardando catálogo en GitHub (<code>data/catalog.js</code>)...', 0);
+            }
+        }
+    });
     setAdminSaveButtonLoading(false);
 
     if (res.ok) {
         adminDraftPerfumes = loadPerfumesCatalog().map(item => ({ ...item }));
         renderAdminDashboardList();
         renderCatalog();
-        const photoNote = res.uploadedPhotosCount > 0
-            ? ` (y ${res.uploadedPhotosCount} ${res.uploadedPhotosCount === 1 ? 'foto nueva subida' : 'fotos nuevas subidas'} a <code>assets/images/perfumes/</code>)`
+        const uploadedList = Array.isArray(res.uploadedPaths) && res.uploadedPaths.length > 0
+            ? ` (imagen guardada en <code>${res.uploadedPaths.join('</code>, <code>')}</code>)`
             : '';
         setAdminSaveBanner(
             'success',
-            `✓ ¡Cambios guardados directo en <code>data/catalog.js</code> en GitHub${photoNote}! Cloudflare Pages actualizará tu web automáticamente en ~30 segundos.`,
-            9000
+            `✓ ¡Cambios guardados directo en <code>data/catalog.js</code> en GitHub${uploadedList}! Cloudflare Pages actualizará tu web automáticamente en ~30 segundos.`,
+            12000
         );
-        showToast('✓ ¡Cambios guardados en data/catalog.js (GitHub)!');
+        showToast(res.uploadedPhotosCount > 0
+            ? '✓ ¡Imagen subida a assets/images/perfumes/ y catálogo guardado en GitHub!'
+            : '✓ ¡Cambios guardados en data/catalog.js (GitHub)!');
     } else {
         setAdminSaveBanner(
             'error',
-            `Guardado localmente, pero no se pudo actualizar GitHub: ${res.error || 'Error de conexión.'}`,
-            12000
+            `Error al sincronizar con GitHub: ${res.error || 'Error de conexión.'} (Tus cambios quedaron guardados localmente en este navegador).`,
+            0
         );
         showToast(res.error || 'No se pudo guardar en GitHub.');
     }
@@ -628,6 +649,13 @@ function openEditPerfumeModal(perfumeId) {
     const editIsNewEl = document.getElementById('edit-is-new');
     if (editIsNewEl) editIsNewEl.checked = Boolean(p.isNew);
 
+    const editPhotoEl = document.getElementById('edit-photo');
+    if (editPhotoEl) editPhotoEl.value = '';
+    const editPhotoCurrentEl = document.getElementById('edit-current-photo-label');
+    if (editPhotoCurrentEl) {
+        editPhotoCurrentEl.textContent = p.image ? `Actual: ${p.image}` : 'Sin imagen asignada';
+    }
+
     document.getElementById('edit-perfume-modal').classList.remove('hidden');
 }
 
@@ -649,6 +677,8 @@ async function saveEditedPerfume(event) {
     const editIsNewEl = document.getElementById('edit-is-new');
     const isNew = editIsNewEl ? Boolean(editIsNewEl.checked) : Boolean(adminDraftPerfumes[idx].isNew);
     const updatedName = document.getElementById('edit-name').value.trim();
+    const editPhotoEl = document.getElementById('edit-photo');
+    const newPhotoFile = editPhotoEl && editPhotoEl.files ? editPhotoEl.files[0] : null;
 
     adminDraftPerfumes[idx] = {
         ...adminDraftPerfumes[idx],
@@ -667,6 +697,23 @@ async function saveEditedPerfume(event) {
         notes: document.getElementById('edit-notes').value.trim()
     };
 
+    if (newPhotoFile) {
+        if (typeof queuePendingPhotoForGitHub === 'function') {
+            queuePendingPhotoForGitHub(id, newPhotoFile);
+        }
+        try {
+            const previewUrl = typeof readBlobAsDataUrl === 'function'
+                ? await readBlobAsDataUrl(newPhotoFile)
+                : null;
+            if (previewUrl) {
+                if (typeof setSessionPhotoPreview === 'function') setSessionPhotoPreview(id, previewUrl);
+                if (typeof isGitHubSyncConfigured !== 'function' || !isGitHubSyncConfigured()) {
+                    saveCustomPhoto(id, previewUrl, { silent: true });
+                }
+            }
+        } catch (e) {}
+    }
+
     savePerfumesCatalog(adminDraftPerfumes);
     adminDraftPerfumes = loadPerfumesCatalog().map(item => ({ ...item }));
     adminHasUnsavedChanges = false;
@@ -675,7 +722,12 @@ async function saveEditedPerfume(event) {
     renderAdminDashboardList();
     renderCatalog();
     if (typeof renderAdminCostsView === 'function') renderAdminCostsView();
-    await syncAdminCatalogToSource(`editar ${updatedName}`, `¡Cambios guardados en ${updatedName}!`);
+
+    await syncAdminCatalogToSource(
+        `editar ${updatedName}`,
+        `¡Cambios guardados en ${updatedName}!`,
+        newPhotoFile ? { pendingPhoto: { perfumeId: id, source: newPhotoFile } } : undefined
+    );
 }
 
 function triggerPhotoUpload(perfumeId) {
@@ -685,7 +737,7 @@ function triggerPhotoUpload(perfumeId) {
     input.click();
 }
 
-function handleQuickPhotoSelected(event) {
+async function handleQuickPhotoSelected(event) {
     const file = event.target.files[0];
     if (!file || !AppState.photoUploadTargetId) return;
 
@@ -693,14 +745,32 @@ function handleQuickPhotoSelected(event) {
     const target = adminDraftPerfumes.find(p => p.id === targetId);
     const targetName = target ? target.name : targetId;
 
-    const reader = new FileReader();
-    reader.onload = async function (e) {
-        saveCustomPhoto(targetId, e.target.result);
-        renderCatalog();
-        renderAdminDashboardList();
-        await syncAdminCatalogToSource(`foto de ${targetName}`, '¡Foto original actualizada con éxito!');
-    };
-    reader.readAsDataURL(file);
+    if (typeof queuePendingPhotoForGitHub === 'function') {
+        queuePendingPhotoForGitHub(targetId, file);
+    }
+
+    try {
+        const previewUrl = typeof readBlobAsDataUrl === 'function'
+            ? await readBlobAsDataUrl(file)
+            : null;
+        if (previewUrl) {
+            if (typeof setSessionPhotoPreview === 'function') setSessionPhotoPreview(targetId, previewUrl);
+            if (typeof isGitHubSyncConfigured !== 'function' || !isGitHubSyncConfigured()) {
+                saveCustomPhoto(targetId, previewUrl, { silent: true });
+            }
+        }
+    } catch (e) {
+        showToast('No se pudo leer la imagen seleccionada.');
+        return;
+    }
+
+    renderCatalog();
+    renderAdminDashboardList();
+    await syncAdminCatalogToSource(
+        `foto de ${targetName}`,
+        '¡Foto original actualizada en este navegador!',
+        { pendingPhoto: { perfumeId: targetId, source: file } }
+    );
 }
 
 function openAddPerfumeModal() {
@@ -711,8 +781,9 @@ function closeAddPerfumeModal() {
     document.getElementById('add-perfume-modal').classList.add('hidden');
 }
 
-function saveNewPerfume(event) {
+async function saveNewPerfume(event) {
     event.preventDefault();
+    const formEl = event.target;
     const brand = document.getElementById('new-brand').value.trim();
     const gender = document.getElementById('new-gender').value;
     const name = document.getElementById('new-name').value.trim();
@@ -745,31 +816,44 @@ function saveNewPerfume(event) {
         popularSize: 'none',
         isNew,
         notes,
-        bottleType: gender === 'Femeninos' ? 'yara-pink' : 'afnan-9pm-night-out'
-    };
-
-    const finalizeSave = async (photoDataUrl) => {
-        if (photoDataUrl) {
-            saveCustomPhoto(newPerfume.id, photoDataUrl);
-        }
-        adminDraftPerfumes.push(newPerfume);
-        savePerfumesCatalog(adminDraftPerfumes);
-        adminDraftPerfumes = loadPerfumesCatalog().map(item => ({ ...item }));
-        adminHasUnsavedChanges = false;
-        updateUnsavedChangesUI();
-        closeAddPerfumeModal();
-        event.target.reset();
-        renderAdminDashboardList();
-        renderCatalog();
-        if (typeof renderAdminCostsView === 'function') renderAdminCostsView();
-        await syncAdminCatalogToSource(`agregar ${name}`, `¡${name} agregado y ordenado alfabéticamente!`);
+        bottleType: gender === 'Femeninos' ? 'yara-pink' : 'afnan-9pm-night-out',
+        image: null
     };
 
     if (photoFile) {
-        const reader = new FileReader();
-        reader.onload = (e) => finalizeSave(e.target.result);
-        reader.readAsDataURL(photoFile);
-    } else {
-        finalizeSave(null);
+        if (typeof queuePendingPhotoForGitHub === 'function') {
+            queuePendingPhotoForGitHub(newPerfume.id, photoFile);
+        }
+        try {
+            const previewUrl = typeof readBlobAsDataUrl === 'function'
+                ? await readBlobAsDataUrl(photoFile)
+                : null;
+            if (previewUrl) {
+                if (typeof setSessionPhotoPreview === 'function') setSessionPhotoPreview(newPerfume.id, previewUrl);
+                if (typeof isGitHubSyncConfigured !== 'function' || !isGitHubSyncConfigured()) {
+                    saveCustomPhoto(newPerfume.id, previewUrl, { silent: true });
+                }
+            }
+        } catch (e) {
+            showToast('No se pudo leer la imagen seleccionada.');
+            return;
+        }
     }
+
+    adminDraftPerfumes.push(newPerfume);
+    savePerfumesCatalog(adminDraftPerfumes);
+    adminDraftPerfumes = loadPerfumesCatalog().map(item => ({ ...item }));
+    adminHasUnsavedChanges = false;
+    updateUnsavedChangesUI();
+    closeAddPerfumeModal();
+    if (formEl && typeof formEl.reset === 'function') formEl.reset();
+    renderAdminDashboardList();
+    renderCatalog();
+    if (typeof renderAdminCostsView === 'function') renderAdminCostsView();
+
+    await syncAdminCatalogToSource(
+        `agregar ${name}`,
+        `¡${name} agregado y ordenado alfabéticamente!`,
+        photoFile ? { pendingPhoto: { perfumeId: newPerfume.id, source: photoFile } } : undefined
+    );
 }

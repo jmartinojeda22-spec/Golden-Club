@@ -50,7 +50,8 @@ function loadCartFromStorage() {
             .map(item => ({
                 perfumeId: item.perfumeId,
                 size: item.size,
-                quantity: Math.max(1, parseInt(item.quantity, 10) || 1)
+                quantity: Math.max(1, parseInt(item.quantity, 10) || 1),
+                unitPrice: typeof item.unitPrice === 'number' && !isNaN(item.unitPrice) ? item.unitPrice : null
             }));
     } catch (e) {
         return [];
@@ -72,33 +73,49 @@ function saveCartToStorage() {
     } catch (e) {}
 }
 
-// Sincroniza el carrito con el catálogo actual (elimina perfumes borrados y ajusta si bajó el stock)
-function syncCartWithLiveCatalog() {
+// Sincroniza el carrito con el catálogo vigente: actualiza precios reales, ajusta stock y quita agotados
+function syncCartWithLiveCatalog(options) {
+    const opts = options || {};
     const catalog = loadPerfumesCatalog();
     const map = {};
     catalog.forEach(p => { map[p.id] = p; });
 
     let changed = false;
+    let removedCount = 0;
+    let adjustedStockCount = 0;
+    let priceChangedCount = 0;
     const synced = [];
 
     cartItems.forEach(item => {
         const perfume = map[item.perfumeId];
         if (!perfume) {
             changed = true;
+            removedCount += 1;
             return;
         }
-        const price = getPriceForSize(perfume, item.size);
+        const livePrice = getPriceForSize(perfume, item.size);
         const maxStock = getStockForSize(perfume, item.size);
-        if (price <= 0 || maxStock <= 0) {
+        if (livePrice <= 0 || maxStock <= 0) {
             changed = true;
+            removedCount += 1;
             return;
         }
         const clampedQty = Math.min(item.quantity, maxStock);
-        if (clampedQty !== item.quantity) changed = true;
+        if (clampedQty !== item.quantity) {
+            changed = true;
+            adjustedStockCount += 1;
+        }
+        if (item.unitPrice !== null && item.unitPrice !== livePrice) {
+            changed = true;
+            priceChangedCount += 1;
+        } else if (item.unitPrice === null) {
+            changed = true;
+        }
         synced.push({
             perfumeId: item.perfumeId,
             size: item.size,
-            quantity: clampedQty
+            quantity: clampedQty,
+            unitPrice: livePrice
         });
     });
 
@@ -107,7 +124,29 @@ function syncCartWithLiveCatalog() {
         saveCartToStorage();
         updateFloatingCartBadge(false);
     }
-    return map;
+
+    if (opts.notify && (removedCount > 0 || adjustedStockCount > 0 || priceChangedCount > 0)) {
+        const notices = [];
+        if (priceChangedCount > 0) notices.push('precios actualizados');
+        if (adjustedStockCount > 0 || removedCount > 0) notices.push('stock disponible');
+        if (typeof showToast === 'function') {
+            showToast(`Actualizamos tu carrito según ${notices.join(' y ')} vigentes.`);
+        }
+    }
+
+    return {
+        catalogMap: map,
+        changed,
+        removedCount,
+        adjustedStockCount,
+        priceChangedCount
+    };
+}
+
+function resyncCartAfterCatalogRefresh() {
+    syncCartWithLiveCatalog({ notify: true });
+    updateFloatingCartBadge(false);
+    renderCartDrawer();
 }
 
 function getCartItemQuantity(perfumeId, size) {
@@ -142,11 +181,13 @@ function addItemToCart(perfumeId, size, quantity) {
     const finalAdd = Math.min(qtyToAdd, remaining);
     if (existing) {
         existing.quantity += finalAdd;
+        existing.unitPrice = unitPrice;
     } else {
         cartItems.push({
             perfumeId,
             size,
-            quantity: finalAdd
+            quantity: finalAdd,
+            unitPrice
         });
     }
 
@@ -256,7 +297,7 @@ function buildCartWhatsAppUrl(catalogMap, totalAmount) {
 }
 
 function renderCartDrawer() {
-    const catalogMap = syncCartWithLiveCatalog();
+    const { catalogMap } = syncCartWithLiveCatalog();
     const listEl = document.getElementById('cart-items-list');
     const headerCountEl = document.getElementById('cart-drawer-count');
     const clearBtn = document.getElementById('btn-clear-cart');
@@ -438,7 +479,7 @@ function copyCartAliasToClipboard() {
 function initCart() {
     cartItems = loadCartFromStorage();
     cartDeliveryMethod = loadCartDeliveryFromStorage();
-    syncCartWithLiveCatalog();
+    syncCartWithLiveCatalog({ notify: true });
     updateFloatingCartBadge(false);
     renderCartDrawer();
 

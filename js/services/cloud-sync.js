@@ -57,9 +57,11 @@
                 try {
                     const remotePerfumes = normalizePerfumesList(JSON.parse(data.perfumesJson));
                     if (remotePerfumes.length > 0) {
-                        localStorage.setItem(CATALOG_STORAGE_KEY, JSON.stringify(remotePerfumes));
-                        localStorage.setItem(CATALOG_UPDATED_AT_KEY, String(Date.now()));
+                        savePerfumesCatalog(remotePerfumes);
                         renderCatalog();
+                        if (typeof resyncCartAfterCatalogRefresh === 'function') {
+                            resyncCartAfterCatalogRefresh();
+                        }
                     }
                 } catch (e) {}
             }
