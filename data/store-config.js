@@ -15,6 +15,16 @@ window.STORE_CONFIG = {
         // Almacenamiento estrictamente privado y local para costos y ganancias (nunca se publica en catalog.js)
         costsStorageKey: 'golden_club_private_costs_v1'
     },
+    github: {
+        // Repositorio fuente del catálogo (el token NUNCA se guarda en el código, solo en el navegador del admin)
+        owner: 'jmartinojeda22-spec',
+        repo: 'Golden-Club',
+        branch: 'main',
+        catalogPath: 'data/catalog.js',
+        imagesDir: 'assets/images/perfumes',
+        tokenStorageKey: 'golden_club_github_token_v1',
+        uploadedPhotosKey: 'golden_club_github_uploaded_photos_v1'
+    },
     storageKeys: {
         catalog: 'golden_club_full_catalog_v3',
         catalogUpdatedAt: 'golden_club_catalog_updated_at_v1',

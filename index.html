@@ -727,9 +727,9 @@
 
                         <!-- Acciones Principales -->
                         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
-                            <button type="button" onclick="saveAdminChanges()" class="px-5 py-3 rounded-xl gold-gradient-bg text-obsidian font-heading font-extrabold text-xs uppercase tracking-wider shadow-gold-glow hover:scale-[1.01] transition-transform flex items-center justify-center gap-2">
-                                <i class="fa-solid fa-floppy-disk"></i>
-                                <span>Guardar cambios</span>
+                            <button type="button" id="btn-admin-save-changes" onclick="saveAdminChanges()" class="px-5 py-3 rounded-xl gold-gradient-bg text-obsidian font-heading font-extrabold text-xs uppercase tracking-wider shadow-gold-glow hover:scale-[1.01] transition-transform flex items-center justify-center gap-2">
+                                <i id="btn-admin-save-icon" class="fa-solid fa-floppy-disk"></i>
+                                <span id="btn-admin-save-label">Guardar cambios</span>
                             </button>
                             <button type="button" onclick="downloadAdminStockFile()" class="px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-gold border border-gold/40 font-heading font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-2">
                                 <i class="fa-solid fa-file-arrow-down"></i>
@@ -739,9 +739,77 @@
                     </div>
 
                     <!-- Confirmación Visual de Guardado -->
-                    <div id="admin-save-confirmation" class="hidden p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-xs font-heading font-semibold flex items-center gap-2">
-                        <i class="fa-solid fa-circle-check text-emerald-400"></i>
-                        <span>Cambios guardados en este navegador. Si vas a subir una actualización a internet, tocá “Descargar archivo de stock actualizado” y reemplazá <code>data/catalog.js</code>.</span>
+                    <div id="admin-save-confirmation" class="hidden p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-xs font-heading font-semibold flex items-center gap-2.5">
+                        <i id="admin-save-confirmation-icon" class="fa-solid fa-circle-check text-emerald-400 shrink-0"></i>
+                        <span id="admin-save-confirmation-text">Cambios guardados.</span>
+                    </div>
+
+                    <!-- Barra de Conexión Directa con GitHub (Fuente: data/catalog.js) -->
+                    <div class="rounded-xl bg-[#0B0604] border border-gold/25 p-3 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2.5">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span id="github-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+                                <span id="github-status-text" class="text-xs font-heading font-semibold text-amber-300">
+                                    GitHub sin conectar · Los cambios solo se guardan en este navegador hasta conectar tu token.
+                                </span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                <div id="github-connected-actions" class="hidden flex items-center gap-2">
+                                    <button type="button" onclick="handlePullCatalogFromGitHub()" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-gold hover:text-obsidian text-gray-200 border border-white/15 font-heading font-semibold text-[11px] flex items-center gap-1.5 transition-colors" title="Traer la última versión de data/catalog.js desde GitHub">
+                                        <i class="fa-solid fa-rotate text-[10px]"></i>
+                                        <span>Recargar de GitHub</span>
+                                    </button>
+                                    <button type="button" onclick="handleTestGitHubConnection()" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-gray-300 border border-white/15 font-heading font-semibold text-[11px] transition-colors">
+                                        Probar
+                                    </button>
+                                    <button type="button" onclick="handleDisconnectGitHub()" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-red-600/80 text-gray-300 hover:text-white border border-white/10 font-heading font-semibold text-[11px] transition-colors">
+                                        Desconectar
+                                    </button>
+                                </div>
+                                <button type="button" id="btn-github-toggle-config" onclick="toggleGitHubConfigPanel()" class="px-3.5 py-1.5 rounded-lg gold-gradient-bg text-obsidian font-heading font-extrabold text-[11px] uppercase tracking-wider shadow-sm hover:scale-[1.01] transition-transform">
+                                    Conectar GitHub
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Panel desplegable para pegar el Token de GitHub una sola vez -->
+                        <form id="github-config-panel" onsubmit="handleConnectGitHub(event)" class="hidden pt-3 border-t border-white/10 space-y-3 text-xs">
+                            <div class="bg-[#140C08] border border-gold/20 rounded-xl p-3 space-y-1.5 text-[11px] text-gray-300 leading-relaxed">
+                                <p class="font-heading font-bold text-gold flex items-center gap-1.5">
+                                    <i class="fa-brands fa-github text-sm"></i>
+                                    <span>Guardado directo en <code>jmartinojeda22-spec/Golden-Club</code> (<code>data/catalog.js</code> · rama <code>main</code>)</span>
+                                </p>
+                                <ol class="list-decimal list-inside space-y-0.5 text-gray-400">
+                                    <li>Abrí <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer" class="text-gold underline hover:text-white">GitHub → Fine-grained tokens</a> y creá un token.</li>
+                                    <li>En <strong class="text-gray-200">Repository access</strong> elegí <strong class="text-gray-200">Only select repositories → Golden-Club</strong>.</li>
+                                    <li>En <strong class="text-gray-200">Permissions → Repository permissions → Contents</strong> seleccioná <strong class="text-gray-200">Read and write</strong>, generá el token y pegalo acá abajo.</li>
+                                </ol>
+                            </div>
+
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <div class="relative flex-1">
+                                    <input type="password"
+                                           id="github-token-input"
+                                           autocomplete="off"
+                                           spellcheck="false"
+                                           placeholder="Pegá aquí tu token de GitHub (github_pat_...)"
+                                           class="w-full bg-obsidian text-white placeholder-gray-500 pl-3.5 pr-10 py-2.5 rounded-xl border border-gold/35 focus:border-gold focus:outline-none text-xs font-mono">
+                                    <button type="button" onclick="toggleGitHubTokenVisibility()" aria-label="Mostrar u ocultar token" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gold">
+                                        <i id="github-token-eye" class="fa-regular fa-eye text-xs"></i>
+                                    </button>
+                                </div>
+                                <button type="submit" id="btn-github-connect-submit" class="px-4 py-2.5 rounded-xl gold-gradient-bg text-obsidian font-heading font-extrabold text-xs uppercase tracking-wider shrink-0">
+                                    Conectar y probar
+                                </button>
+                            </div>
+
+                            <div id="github-config-feedback" class="hidden"></div>
+
+                            <p class="text-[10px] text-gray-500 flex items-center gap-1.5">
+                                <i class="fa-solid fa-shield-halved text-gold/70"></i>
+                                <span>Tu token se guarda únicamente en este navegador y nunca se sube al repositorio.</span>
+                            </p>
+                        </form>
                     </div>
 
                     <!-- Utilidades Secundarias del Catálogo -->
@@ -1226,6 +1294,7 @@
 
     <!-- Servicios de Persistencia -->
     <script src="./js/services/storage.js"></script>
+    <script src="./js/services/github-sync.js"></script>
 
     <!-- Componentes Visuales -->
     <script src="./js/components/bottle-illustrations.js"></script>

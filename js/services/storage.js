@@ -309,8 +309,8 @@ function formatARS(num) {
     return '$' + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 }
 
-// Genera y descarga el archivo data/catalog.js actualizado listo para reemplazar en el proyecto
-function downloadUpdatedCatalogFile(listOverride) {
+// Construye el contenido fuente exacto de data/catalog.js (usado por descarga manual y guardado directo en GitHub)
+function buildCatalogJsFileContent(listOverride, timestampOverride) {
     const catalogList = normalizePerfumesList(listOverride || loadPerfumesCatalog()).map(item => ({
         id: item.id,
         name: item.name,
@@ -332,16 +332,23 @@ function downloadUpdatedCatalogFile(listOverride) {
         image: item.image || null
     }));
 
-    const timestamp = new Date().toISOString();
+    const timestamp = timestampOverride || new Date().toISOString();
     const fileContent = `/**
  * Datos del Catálogo y Stock de Perfumes — Golden Club
  * Archivo local fuente del inventario (ordenado alfabéticamente A-Z por marca y nombre).
- * Reemplazá este archivo en la carpeta data/ al descargar una actualización desde el Panel Privado.
+ * Actualizado automáticamente desde el Panel Privado (GitHub) o mediante descarga manual.
  */
 window.CATALOG_UPDATED_AT = '${timestamp}';
 
 window.CATALOG_PERFUMES = ${JSON.stringify(catalogList, null, 4)};
 `;
+
+    return { fileContent, timestamp, catalogList };
+}
+
+// Genera y descarga el archivo data/catalog.js actualizado listo para reemplazar en el proyecto
+function downloadUpdatedCatalogFile(listOverride) {
+    const { fileContent } = buildCatalogJsFileContent(listOverride);
 
     const blob = new Blob([fileContent], { type: 'application/javascript;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -443,7 +450,11 @@ function importBackupJson(event) {
             if (typeof refreshAdminDraftFromStorage === 'function') {
                 refreshAdminDraftFromStorage();
             }
-            showToast('¡Respaldo restaurado con éxito!');
+            if (typeof syncAdminCatalogToSource === 'function' && typeof isGitHubSyncConfigured === 'function' && isGitHubSyncConfigured()) {
+                syncAdminCatalogToSource('restaurar respaldo JSON', '¡Respaldo restaurado con éxito!');
+            } else {
+                showToast('¡Respaldo restaurado con éxito!');
+            }
         } catch (err) {
             showToast('Archivo de respaldo inválido.');
         }

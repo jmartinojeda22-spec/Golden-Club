@@ -111,6 +111,9 @@ function openAdminOverlay() {
         if (typeof updateAdminVideoStatusUI === 'function') {
             updateAdminVideoStatusUI();
         }
+        if (typeof updateGitHubSyncStatusUI === 'function') {
+            updateGitHubSyncStatusUI();
+        }
         switchAdminTab(activeAdminTab);
         const searchInput = document.getElementById('admin-search-input');
         if (searchInput) searchInput.value = adminSearchQuery;
@@ -454,7 +457,101 @@ function toggleAdminBestSeller(perfumeId) {
     renderAdminDashboardList();
 }
 
-function toggleAdminIsNew(perfumeId) {
+function setAdminSaveBanner(kind, messageHtml, autoHideMs) {
+    const banner = document.getElementById('admin-save-confirmation');
+    const iconEl = document.getElementById('admin-save-confirmation-icon');
+    const textEl = document.getElementById('admin-save-confirmation-text');
+    if (!banner || !textEl) return;
+
+    if (banner._hideTimer) {
+        clearTimeout(banner._hideTimer);
+        banner._hideTimer = null;
+    }
+
+    if (kind === 'success') {
+        banner.className = 'p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-xs font-heading font-semibold flex items-center gap-2.5';
+        if (iconEl) iconEl.className = 'fa-solid fa-circle-check text-emerald-400 shrink-0';
+    } else if (kind === 'busy') {
+        banner.className = 'p-3 rounded-xl bg-gold/15 border border-gold/40 text-gold text-xs font-heading font-semibold flex items-center gap-2.5';
+        if (iconEl) iconEl.className = 'fa-solid fa-spinner fa-spin text-gold shrink-0';
+    } else if (kind === 'error') {
+        banner.className = 'p-3 rounded-xl bg-red-500/15 border border-red-400/40 text-red-300 text-xs font-heading font-semibold flex items-center gap-2.5';
+        if (iconEl) iconEl.className = 'fa-solid fa-triangle-exclamation text-red-400 shrink-0';
+    } else {
+        banner.className = 'p-3 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs font-heading font-semibold flex items-center gap-2.5';
+        if (iconEl) iconEl.className = 'fa-solid fa-circle-info text-amber-400 shrink-0';
+    }
+
+    textEl.innerHTML = messageHtml;
+    banner.classList.remove('hidden');
+
+    if (autoHideMs && autoHideMs > 0) {
+        banner._hideTimer = setTimeout(() => {
+            banner.classList.add('hidden');
+        }, autoHideMs);
+    }
+}
+
+function setAdminSaveButtonLoading(isLoading) {
+    const btn = document.getElementById('btn-admin-save-changes');
+    const icon = document.getElementById('btn-admin-save-icon');
+    const label = document.getElementById('btn-admin-save-label');
+    if (btn) {
+        btn.disabled = isLoading;
+        btn.classList.toggle('opacity-70', isLoading);
+        btn.classList.toggle('cursor-wait', isLoading);
+    }
+    if (icon) {
+        icon.className = isLoading ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-floppy-disk';
+    }
+    if (label) {
+        label.textContent = isLoading ? 'Guardando en GitHub...' : 'Guardar cambios';
+    }
+}
+
+async function syncAdminCatalogToSource(reason, localFallbackToast) {
+    if (typeof publishCatalogToGitHub !== 'function' || typeof isGitHubSyncConfigured !== 'function' || !isGitHubSyncConfigured()) {
+        setAdminSaveBanner(
+            'warning',
+            'Cambios guardados solo en este navegador. Conectá tu Token de GitHub arriba para que se registren directo en <code>data/catalog.js</code> (o tocá “Descargar archivo de stock actualizado”).',
+            9000
+        );
+        if (localFallbackToast) showToast(localFallbackToast);
+        return { ok: false, notConfigured: true };
+    }
+
+    setAdminSaveButtonLoading(true);
+    setAdminSaveBanner('busy', 'Guardando cambios directamente en <code>data/catalog.js</code> en GitHub...', 0);
+
+    const res = await publishCatalogToGitHub(adminDraftPerfumes, reason);
+    setAdminSaveButtonLoading(false);
+
+    if (res.ok) {
+        adminDraftPerfumes = loadPerfumesCatalog().map(item => ({ ...item }));
+        renderAdminDashboardList();
+        renderCatalog();
+        const photoNote = res.uploadedPhotosCount > 0
+            ? ` (y ${res.uploadedPhotosCount} ${res.uploadedPhotosCount === 1 ? 'foto nueva subida' : 'fotos nuevas subidas'} a <code>assets/images/perfumes/</code>)`
+            : '';
+        setAdminSaveBanner(
+            'success',
+            `✓ ¡Cambios guardados directo en <code>data/catalog.js</code> en GitHub${photoNote}! Cloudflare Pages actualizará tu web automáticamente en ~30 segundos.`,
+            9000
+        );
+        showToast('✓ ¡Cambios guardados en data/catalog.js (GitHub)!');
+    } else {
+        setAdminSaveBanner(
+            'error',
+            `Guardado localmente, pero no se pudo actualizar GitHub: ${res.error || 'Error de conexión.'}`,
+            12000
+        );
+        showToast(res.error || 'No se pudo guardar en GitHub.');
+    }
+
+    return res;
+}
+
+async function toggleAdminIsNew(perfumeId) {
     const target = adminDraftPerfumes.find(p => p.id === perfumeId);
     if (!target) return;
     target.isNew = !target.isNew;
@@ -464,7 +561,8 @@ function toggleAdminIsNew(perfumeId) {
     updateUnsavedChangesUI();
     renderAdminDashboardList();
     renderCatalog();
-    showToast(target.isNew ? `Etiqueta NUEVO activada en ${target.name}` : `Etiqueta NUEVO quitada de ${target.name}`);
+    const localMsg = target.isNew ? `Etiqueta NUEVO activada en ${target.name}` : `Etiqueta NUEVO quitada de ${target.name}`;
+    await syncAdminCatalogToSource(`etiqueta NUEVO en ${target.name}`, localMsg);
 }
 
 function downloadAdminHtmlFile() {
@@ -476,20 +574,14 @@ function downloadAdminHtmlFile() {
     exportUpdatedHtmlFile(adminDraftPerfumes);
 }
 
-function saveAdminChanges() {
+async function saveAdminChanges() {
     savePerfumesCatalog(adminDraftPerfumes);
     adminDraftPerfumes = loadPerfumesCatalog().map(item => ({ ...item }));
     adminHasUnsavedChanges = false;
     updateUnsavedChangesUI();
     renderAdminDashboardList();
     renderCatalog();
-
-    const saveFeedback = document.getElementById('admin-save-confirmation');
-    if (saveFeedback) {
-        saveFeedback.classList.remove('hidden');
-        setTimeout(() => saveFeedback.classList.add('hidden'), 4000);
-    }
-    showToast('¡Cambios de stock y destacados guardados en este navegador!');
+    await syncAdminCatalogToSource('stock y destacados', 'Cambios guardados en este navegador (conectá GitHub para subirlos directo).');
 }
 
 function downloadAdminStockFile() {
@@ -504,7 +596,7 @@ function downloadAdminStockFile() {
 }
 
 // --- CRUD de Perfumes dentro del Entorno Privado ---
-function deletePerfumeFromCatalog(perfumeId) {
+async function deletePerfumeFromCatalog(perfumeId) {
     const target = adminDraftPerfumes.find(p => p.id === perfumeId);
     if (!target) return;
     if (!window.confirm(`¿Eliminar "${target.name}" del catálogo?`)) return;
@@ -515,7 +607,7 @@ function deletePerfumeFromCatalog(perfumeId) {
     updateUnsavedChangesUI();
     renderAdminDashboardList();
     renderCatalog();
-    showToast(`Perfume eliminado: ${target.name}`);
+    await syncAdminCatalogToSource(`eliminar ${target.name}`, `Perfume eliminado: ${target.name}`);
 }
 
 function openEditPerfumeModal(perfumeId) {
@@ -543,7 +635,7 @@ function closeEditPerfumeModal() {
     document.getElementById('edit-perfume-modal').classList.add('hidden');
 }
 
-function saveEditedPerfume(event) {
+async function saveEditedPerfume(event) {
     event.preventDefault();
     const id = document.getElementById('edit-id').value;
     const idx = adminDraftPerfumes.findIndex(item => item.id === id);
@@ -583,7 +675,7 @@ function saveEditedPerfume(event) {
     renderAdminDashboardList();
     renderCatalog();
     if (typeof renderAdminCostsView === 'function') renderAdminCostsView();
-    showToast(`¡Cambios guardados en ${updatedName}!`);
+    await syncAdminCatalogToSource(`editar ${updatedName}`, `¡Cambios guardados en ${updatedName}!`);
 }
 
 function triggerPhotoUpload(perfumeId) {
@@ -597,12 +689,16 @@ function handleQuickPhotoSelected(event) {
     const file = event.target.files[0];
     if (!file || !AppState.photoUploadTargetId) return;
 
+    const targetId = AppState.photoUploadTargetId;
+    const target = adminDraftPerfumes.find(p => p.id === targetId);
+    const targetName = target ? target.name : targetId;
+
     const reader = new FileReader();
-    reader.onload = function (e) {
-        saveCustomPhoto(AppState.photoUploadTargetId, e.target.result);
+    reader.onload = async function (e) {
+        saveCustomPhoto(targetId, e.target.result);
         renderCatalog();
         renderAdminDashboardList();
-        showToast('¡Foto original actualizada con éxito!');
+        await syncAdminCatalogToSource(`foto de ${targetName}`, '¡Foto original actualizada con éxito!');
     };
     reader.readAsDataURL(file);
 }
@@ -652,7 +748,7 @@ function saveNewPerfume(event) {
         bottleType: gender === 'Femeninos' ? 'yara-pink' : 'afnan-9pm-night-out'
     };
 
-    const finalizeSave = (photoDataUrl) => {
+    const finalizeSave = async (photoDataUrl) => {
         if (photoDataUrl) {
             saveCustomPhoto(newPerfume.id, photoDataUrl);
         }
@@ -666,7 +762,7 @@ function saveNewPerfume(event) {
         renderAdminDashboardList();
         renderCatalog();
         if (typeof renderAdminCostsView === 'function') renderAdminCostsView();
-        showToast(`¡${name} agregado y ordenado alfabéticamente!`);
+        await syncAdminCatalogToSource(`agregar ${name}`, `¡${name} agregado y ordenado alfabéticamente!`);
     };
 
     if (photoFile) {
