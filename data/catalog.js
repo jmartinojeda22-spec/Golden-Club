@@ -3,7 +3,7 @@
  * Archivo local fuente del inventario (ordenado alfabéticamente A-Z por marca y nombre).
  * Actualizado automáticamente desde el Panel Privado (GitHub) o mediante descarga manual.
  */
-window.CATALOG_UPDATED_AT = '2026-11-29T03:20:34.665Z';
+window.CATALOG_UPDATED_AT = '2026-11-29T03:24:20.172Z';
 
 window.CATALOG_PERFUMES = [
     {
@@ -35,10 +35,10 @@ window.CATALOG_PERFUMES = [
         "sealedPrice": 85900,
         "price10ml": 13000,
         "price5ml": 7000,
-        "stock5ml": 12,
-        "stock10ml": 12,
+        "stock5ml": 0,
+        "stock10ml": 0,
         "stockSealed": 0,
-        "stock": 24,
+        "stock": 0,
         "bestSeller": false,
         "popularSize": "10ml",
         "isNew": false,
@@ -244,7 +244,7 @@ window.CATALOG_PERFUMES = [
         "isNew": true,
         "notes": "Un perfume de diseñador ultra seductor, exótico y adictivo que lleva el ADN tropical al máximo nivel. Abre con una salida vibrante y jugosa de piña, iris, ciprés y un toque picante de jengibre, evoluciona hacia un corazón cremoso de coco y notas amaderadas, y cierra sobre una base cálida y envolvente de haba tonka, sándalo y ámbar gris.",
         "bottleType": "afnan-9pm-night-out",
-        "image": "./assets/images/perfumes/jean-paul-gaultier-le-beau-le-parfum-1795922432566.webp"
+        "image": "./assets/images/perfumes/jean-paul-gaultier-le-beau-le-parfum-1795922657629.webp"
     },
     {
         "id": "custom-1795203472660",
