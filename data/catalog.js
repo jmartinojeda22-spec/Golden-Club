@@ -3,7 +3,7 @@
  * Archivo local fuente del inventario (ordenado alfabéticamente A-Z por marca y nombre).
  * Actualizado automáticamente desde el Panel Privado (GitHub) o mediante descarga manual.
  */
-window.CATALOG_UPDATED_AT = '2026-11-29T00:51:44.719Z';
+window.CATALOG_UPDATED_AT = '2026-11-29T00:56:53.070Z';
 
 window.CATALOG_PERFUMES = [
     {
@@ -225,6 +225,26 @@ window.CATALOG_PERFUMES = [
         "notes": "Una fragancia unisex, exótica y de alto impacto que empieza con un un mango vibrante y especiado. Abre con una salida de mango maduro, jengibre. Ideal para todos los dias o noches calurosas.",
         "bottleType": "afnan-9pm-night-out",
         "image": "./assets/images/perfumes/french-avenue-vulcan-feu.webp"
+    },
+    {
+        "id": "custom-1795913767873",
+        "name": "Le Beau Le Parfum",
+        "brand": "Jean Paul Gaultier",
+        "gender": "Masculinos",
+        "genderLabel": "Masculino",
+        "sealedPrice": 214000,
+        "price10ml": 23500,
+        "price5ml": 12500,
+        "stock5ml": 10,
+        "stock10ml": 10,
+        "stockSealed": 0,
+        "stock": 20,
+        "bestSeller": false,
+        "popularSize": "none",
+        "isNew": true,
+        "notes": "Un perfume de diseñador ultra seductor, exótico y adictivo que lleva el ADN tropical al máximo nivel. Abre con una salida vibrante y jugosa de piña, iris, ciprés y un toque picante de jengibre, evoluciona hacia un corazón cremoso de coco y notas amaderadas, y cierra sobre una base cálida y envolvente de haba tonka, sándalo y ámbar gris.",
+        "bottleType": "afnan-9pm-night-out",
+        "image": null
     },
     {
         "id": "custom-1795203472660",
