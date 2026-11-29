@@ -3,7 +3,7 @@
  * Archivo local fuente del inventario (ordenado alfabéticamente A-Z por marca y nombre).
  * Actualizado automáticamente desde el Panel Privado (GitHub) o mediante descarga manual.
  */
-window.CATALOG_UPDATED_AT = '2026-11-29T01:00:31.230Z';
+window.CATALOG_UPDATED_AT = '2026-11-29T03:20:34.665Z';
 
 window.CATALOG_PERFUMES = [
     {
@@ -244,7 +244,7 @@ window.CATALOG_PERFUMES = [
         "isNew": true,
         "notes": "Un perfume de diseñador ultra seductor, exótico y adictivo que lleva el ADN tropical al máximo nivel. Abre con una salida vibrante y jugosa de piña, iris, ciprés y un toque picante de jengibre, evoluciona hacia un corazón cremoso de coco y notas amaderadas, y cierra sobre una base cálida y envolvente de haba tonka, sándalo y ámbar gris.",
         "bottleType": "afnan-9pm-night-out",
-        "image": null
+        "image": "./assets/images/perfumes/jean-paul-gaultier-le-beau-le-parfum-1795922432566.webp"
     },
     {
         "id": "custom-1795203472660",
