@@ -3,7 +3,7 @@
  * Archivo local fuente del inventario (ordenado alfabéticamente A-Z por marca y nombre).
  * Actualizado automáticamente desde el Panel Privado (GitHub) o mediante descarga manual.
  */
-window.CATALOG_UPDATED_AT = '2026-11-30T19:02:49.579Z';
+window.CATALOG_UPDATED_AT = '2026-11-30T19:03:15.044Z';
 
 window.CATALOG_PERFUMES = [
     {
@@ -235,10 +235,10 @@ window.CATALOG_PERFUMES = [
         "sealedPrice": 214000,
         "price10ml": 23500,
         "price5ml": 12500,
-        "stock5ml": 10,
-        "stock10ml": 10,
+        "stock5ml": 1,
+        "stock10ml": 0,
         "stockSealed": 0,
-        "stock": 20,
+        "stock": 1,
         "bestSeller": true,
         "popularSize": "5ml",
         "isNew": true,
@@ -250,8 +250,8 @@ window.CATALOG_PERFUMES = [
         "id": "custom-1795203472660",
         "name": "Angham",
         "brand": "Lattafa",
-        "gender": "Masculinos",
-        "genderLabel": "Masculino",
+        "gender": "Femeninos",
+        "genderLabel": "Femenino",
         "sealedPrice": 53600,
         "price10ml": 9000,
         "price5ml": 5500,
