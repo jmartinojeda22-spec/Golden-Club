@@ -3,7 +3,7 @@
  * Archivo local fuente del inventario (ordenado alfabéticamente A-Z por marca y nombre).
  * Actualizado automáticamente desde el Panel Privado (GitHub) o mediante descarga manual.
  */
-window.CATALOG_UPDATED_AT = '2026-11-30T18:59:31.315Z';
+window.CATALOG_UPDATED_AT = '2026-11-30T19:00:16.620Z';
 
 window.CATALOG_PERFUMES = [
     {
