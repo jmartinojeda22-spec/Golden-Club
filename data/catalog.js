@@ -3,7 +3,7 @@
  * Archivo local fuente del inventario (ordenado alfabéticamente A-Z por marca y nombre).
  * Actualizado automáticamente desde el Panel Privado (GitHub) o mediante descarga manual.
  */
-window.CATALOG_UPDATED_AT = '2026-11-30T19:00:16.620Z';
+window.CATALOG_UPDATED_AT = '2026-11-30T19:01:33.283Z';
 
 window.CATALOG_PERFUMES = [
     {
@@ -121,7 +121,7 @@ window.CATALOG_PERFUMES = [
         "stock": 6,
         "bestSeller": false,
         "popularSize": "10ml",
-        "isNew": true,
+        "isNew": false,
         "notes": "Fragancia fresca, tropical y frutal, con un aroma alegre, juvenil. Transmite una sensación veraniega, deal para días calurosos, vacaciones, salidas informales y actividades al aire libre, especialmente en primavera y verano.",
         "bottleType": "afnan-9pm-night-out",
         "image": "./assets/images/perfumes/armaf-odyssey-bahamas.webp"
