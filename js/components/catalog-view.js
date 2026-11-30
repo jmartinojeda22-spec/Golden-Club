@@ -1,7 +1,90 @@
 /**
  * Componente visual del catálogo público (Vista Cliente):
- * Filtros combinables por género (Todos, Hombre, Mujer + soporte Unisex) y ordenamiento.
+ * Filtros combinables por género (Todos, Hombre, Mujer + soporte Unisex), por marca dinámica y ordenamiento.
  */
+function getNormalizedBrandKey(rawBrand) {
+    return String(rawBrand || '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+}
+
+function formatBrandDisplayLabel(rawBrand, normalizedKey) {
+    const collapsed = String(rawBrand || '').replace(/\s+/g, ' ').trim();
+    if (!collapsed) return '';
+
+    if (typeof KNOWN_PERFUME_BRANDS !== 'undefined' && Array.isArray(KNOWN_PERFUME_BRANDS)) {
+        const canonical = KNOWN_PERFUME_BRANDS.find(b => getNormalizedBrandKey(b) === normalizedKey);
+        if (canonical) return canonical;
+    }
+
+    const isAllUpper = collapsed.length > 3 && collapsed === collapsed.toUpperCase();
+    const isAllLower = collapsed === collapsed.toLowerCase();
+    if (isAllUpper || isAllLower) {
+        return collapsed
+            .split(' ')
+            .map(word => word ? word.charAt(0).toUpperCase() + word.slice(1).toLowerCase() : '')
+            .join(' ');
+    }
+    return collapsed;
+}
+
+function getUniqueCatalogBrands(perfumes) {
+    const brandMap = new Map();
+
+    (perfumes || []).forEach(perfume => {
+        const rawBrand = extractBrandFromPerfume(perfume);
+        const key = getNormalizedBrandKey(rawBrand);
+        if (!key) return;
+        if (!brandMap.has(key)) {
+            brandMap.set(key, formatBrandDisplayLabel(rawBrand, key));
+        }
+    });
+
+    const sortedBrands = Array.from(brandMap.entries())
+        .map(([key, label]) => ({ key, label }))
+        .sort((a, b) => a.label.localeCompare(b.label, 'es', { sensitivity: 'base' }));
+
+    return [{ key: 'ALL', label: 'Todas las marcas' }, ...sortedBrands];
+}
+
+function matchesBrandFilter(perfume, activeBrandKey) {
+    if (!activeBrandKey || activeBrandKey === 'ALL') return true;
+    const perfumeBrandKey = getNormalizedBrandKey(extractBrandFromPerfume(perfume));
+    return perfumeBrandKey === activeBrandKey;
+}
+
+function escapeHtmlAttr(str) {
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/\x22/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+
+function renderBrandFilterBar(perfumes) {
+    const barEl = document.getElementById('catalog-brand-bar');
+    if (!barEl) return;
+
+    const brands = getUniqueCatalogBrands(perfumes);
+    const activeExists = brands.some(b => b.key === AppState.activeBrand);
+    if (!activeExists) {
+        AppState.activeBrand = 'ALL';
+    }
+
+    const activeBtnCls = 'shrink-0 whitespace-nowrap px-3.5 py-2 rounded-full font-heading font-bold text-xs tracking-wide transition-all duration-200 border bg-obsidian text-gold border-gold shadow-sm cursor-pointer';
+    const inactiveBtnCls = 'shrink-0 whitespace-nowrap px-3.5 py-2 rounded-full font-heading font-semibold text-xs tracking-wide transition-all duration-200 border bg-alabaster text-obsidian border-gray-200/90 hover:border-gold hover:bg-white cursor-pointer';
+
+    barEl.innerHTML = brands.map(brand => {
+        const isActive = brand.key === (AppState.activeBrand || 'ALL');
+        const safeKey = escapeHtmlAttr(brand.key);
+        const safeLabel = escapeHtmlAttr(brand.label);
+        return `<button type="button" data-brand-key="${safeKey}" aria-pressed="${isActive}" onclick="filterCatalogByBrand(this.dataset.brandKey)" class="${isActive ? activeBtnCls : inactiveBtnCls}">${safeLabel}</button>`;
+    }).join('');
+}
+
 function matchesGenderFilter(perfume, filter) {
     if (filter === 'Todos') return true;
 
@@ -191,15 +274,21 @@ function renderCatalog() {
         sortSelect.value = AppState.activeSort;
     }
 
-    const filtered = AppState.perfumes.filter(p => matchesGenderFilter(p, AppState.activeFilter));
+    // Genera y actualiza la barra horizontal dinámica de marcas
+    renderBrandFilterBar(AppState.perfumes);
+
+    const filtered = AppState.perfumes.filter(p =>
+        matchesGenderFilter(p, AppState.activeFilter) &&
+        matchesBrandFilter(p, AppState.activeBrand)
+    );
     const ordered = sortPerfumesList(filtered, AppState.activeSort);
 
     if (ordered.length === 0) {
         grid.innerHTML = `
             <div class="col-span-full text-center py-12 px-6 rounded-3xl bg-alabaster border border-gray-200 space-y-2">
                 <i class="fa-solid fa-spray-can-sparkles text-2xl text-gold"></i>
-                <p class="font-heading font-bold text-obsidian text-base">No hay fragancias en esta categoría por el momento.</p>
-                <button type="button" onclick="filterCatalog('Todos')" class="mt-2 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-obsidian text-gold font-heading font-bold text-xs uppercase tracking-wider">
+                <p class="font-heading font-bold text-obsidian text-base">No hay fragancias para esta combinación de filtros por el momento.</p>
+                <button type="button" onclick="resetCatalogFilters()" class="mt-2 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-obsidian text-gold border border-gold font-heading font-bold text-xs uppercase tracking-wider">
                     Ver todo el catálogo
                 </button>
             </div>
@@ -212,6 +301,17 @@ function renderCatalog() {
 
 function filterCatalog(category) {
     AppState.activeFilter = category;
+    renderCatalog();
+}
+
+function filterCatalogByBrand(brandKey) {
+    AppState.activeBrand = brandKey || 'ALL';
+    renderCatalog();
+}
+
+function resetCatalogFilters() {
+    AppState.activeFilter = 'Todos';
+    AppState.activeBrand = 'ALL';
     renderCatalog();
 }
 

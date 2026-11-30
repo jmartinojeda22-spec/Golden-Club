@@ -31,6 +31,7 @@ const DEFAULT_PERFUME_MAP = (window.CATALOG_PERFUMES || []).reduce((acc, item) =
 const AppState = {
     perfumes: [],
     activeFilter: 'Todos',
+    activeBrand: 'ALL',
     activeSort: 'alpha-asc',
     currentPerfume: null,
     activeSize: '10ml',

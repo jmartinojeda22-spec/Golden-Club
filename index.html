@@ -176,7 +176,7 @@
             </div>
 
             <!-- Barra de Filtros y Ordenamiento (Vista Cliente - Mobile First) -->
-            <div class="max-w-5xl mx-auto mb-10 bg-alabaster/80 border border-gray-200/80 rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="max-w-5xl mx-auto mb-3.5 bg-alabaster/80 border border-gray-200/80 rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <!-- Filtro por Género (Pills) -->
                 <div class="flex items-center justify-center sm:justify-start gap-2 w-full sm:w-auto" role="group" aria-label="Filtrar por género">
                     <button type="button" onclick="filterCatalog('Todos')" id="tab-Todos" class="catalog-tab flex-1 sm:flex-none px-5 py-2.5 rounded-full font-heading font-bold text-xs sm:text-sm uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 border bg-obsidian text-gold border-gold shadow-sm">
@@ -204,6 +204,13 @@
                         </select>
                         <i class="fa-solid fa-chevron-down text-[10px] text-gold-dark pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2"></i>
                     </div>
+                </div>
+            </div>
+
+            <!-- Barra Dinámica Horizontal de Filtro por Marcas -->
+            <div class="max-w-5xl mx-auto mb-10">
+                <div class="w-full overflow-x-auto no-scrollbar scroll-smooth py-1">
+                    <div id="catalog-brand-bar" role="group" aria-label="Filtrar por marca" class="flex flex-nowrap items-center gap-2 w-max mx-auto px-0.5"></div>
                 </div>
             </div>
 
