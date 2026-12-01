@@ -3,7 +3,7 @@
  * Archivo local fuente del inventario (ordenado alfabéticamente A-Z por marca y nombre).
  * Actualizado automáticamente desde el Panel Privado (GitHub) o mediante descarga manual.
  */
-window.CATALOG_UPDATED_AT = '2026-11-30T19:04:52.901Z';
+window.CATALOG_UPDATED_AT = '2026-12-01T13:17:28.256Z';
 
 window.CATALOG_PERFUMES = [
     {
@@ -235,10 +235,10 @@ window.CATALOG_PERFUMES = [
         "sealedPrice": 214000,
         "price10ml": 23500,
         "price5ml": 12500,
-        "stock5ml": 1,
+        "stock5ml": 0,
         "stock10ml": 0,
         "stockSealed": 0,
-        "stock": 1,
+        "stock": 0,
         "bestSeller": true,
         "popularSize": "5ml",
         "isNew": true,
