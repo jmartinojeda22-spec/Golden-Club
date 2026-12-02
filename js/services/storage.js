@@ -134,22 +134,35 @@ function sortPerfumesAlphabetically(list) {
     return [...list].sort(comparePerfumesAlphabetically);
 }
 
-// Normaliza cada perfume asegurando marca, 3 stocks independientes, bestSeller, popularSize, isNew e imagen por defecto
+// Normaliza cada perfume al sistema unificado en mililitros (stockMl) + botellas selladas (stockSellado), migrando formato anterior automáticamente
 function normalizePerfumeRecord(item) {
     const defaultItem = DEFAULT_PERFUME_MAP[item.id] || {};
-    const legacyStock = typeof item.stock === 'number' && !isNaN(item.stock) ? Math.max(0, item.stock) : 10;
 
-    const stock5ml = typeof item.stock5ml === 'number' && !isNaN(item.stock5ml)
-        ? Math.max(0, Math.floor(item.stock5ml))
-        : (typeof defaultItem.stock5ml === 'number' ? defaultItem.stock5ml : legacyStock);
+    let stockMl;
+    if (typeof item.stockMl === 'number' && !isNaN(item.stockMl)) {
+        stockMl = Math.max(0, Math.floor(item.stockMl));
+    } else if (typeof item.stock5ml === 'number' || typeof item.stock10ml === 'number') {
+        const legacy5 = typeof item.stock5ml === 'number' && !isNaN(item.stock5ml) ? Math.max(0, Math.floor(item.stock5ml)) : 0;
+        const legacy10 = typeof item.stock10ml === 'number' && !isNaN(item.stock10ml) ? Math.max(0, Math.floor(item.stock10ml)) : 0;
+        stockMl = (legacy5 * 5) + (legacy10 * 10);
+    } else if (typeof defaultItem.stockMl === 'number' && !isNaN(defaultItem.stockMl)) {
+        stockMl = Math.max(0, Math.floor(defaultItem.stockMl));
+    } else {
+        stockMl = 50;
+    }
 
-    const stock10ml = typeof item.stock10ml === 'number' && !isNaN(item.stock10ml)
-        ? Math.max(0, Math.floor(item.stock10ml))
-        : (typeof defaultItem.stock10ml === 'number' ? defaultItem.stock10ml : legacyStock);
-
-    const stockSealed = typeof item.stockSealed === 'number' && !isNaN(item.stockSealed)
-        ? Math.max(0, Math.floor(item.stockSealed))
-        : (typeof defaultItem.stockSealed === 'number' ? defaultItem.stockSealed : (item.sealedPrice ? 1 : 0));
+    let stockSellado;
+    if (typeof item.stockSellado === 'number' && !isNaN(item.stockSellado)) {
+        stockSellado = Math.max(0, Math.floor(item.stockSellado));
+    } else if (typeof item.stockSealed === 'number' && !isNaN(item.stockSealed)) {
+        stockSellado = Math.max(0, Math.floor(item.stockSealed));
+    } else if (typeof defaultItem.stockSellado === 'number' && !isNaN(defaultItem.stockSellado)) {
+        stockSellado = Math.max(0, Math.floor(defaultItem.stockSellado));
+    } else if (typeof defaultItem.stockSealed === 'number' && !isNaN(defaultItem.stockSealed)) {
+        stockSellado = Math.max(0, Math.floor(defaultItem.stockSealed));
+    } else {
+        stockSellado = 0;
+    }
 
     const bestSeller = typeof item.bestSeller === 'boolean'
         ? item.bestSeller
@@ -174,19 +187,22 @@ function normalizePerfumeRecord(item) {
         : rawImage;
     const genderLabel = item.genderLabel || getGenderLabelFromValue(item.gender);
 
-    return {
+    const cleaned = {
         ...item,
         brand,
         genderLabel,
         image,
-        stock5ml,
-        stock10ml,
-        stockSealed,
-        stock: stock5ml + stock10ml + stockSealed,
+        stockMl,
+        stockSellado,
         bestSeller,
         popularSize,
         isNew
     };
+    delete cleaned.stock5ml;
+    delete cleaned.stock10ml;
+    delete cleaned.stockSealed;
+    delete cleaned.stock;
+    return cleaned;
 }
 
 function normalizePerfumesList(list) {
@@ -195,15 +211,91 @@ function normalizePerfumesList(list) {
         .sort(comparePerfumesAlphabetically);
 }
 
-function getTotalStock(perfume) {
+function getPerfumeStockMl(perfume) {
     if (!perfume) return 0;
-    const s5 = typeof perfume.stock5ml === 'number' ? perfume.stock5ml : 0;
-    const s10 = typeof perfume.stock10ml === 'number' ? perfume.stock10ml : 0;
-    const sSealed = typeof perfume.stockSealed === 'number' ? perfume.stockSealed : 0;
-    if (typeof perfume.stock5ml === 'number' || typeof perfume.stock10ml === 'number' || typeof perfume.stockSealed === 'number') {
-        return Math.max(0, s5) + Math.max(0, s10) + Math.max(0, sSealed);
+    if (typeof perfume.stockMl === 'number' && !isNaN(perfume.stockMl)) {
+        return Math.max(0, Math.floor(perfume.stockMl));
     }
-    return typeof perfume.stock === 'number' ? Math.max(0, perfume.stock) : 0;
+    const legacy5 = Math.max(0, Math.floor(Number(perfume.stock5ml) || 0));
+    const legacy10 = Math.max(0, Math.floor(Number(perfume.stock10ml) || 0));
+    return (legacy5 * 5) + (legacy10 * 10);
+}
+
+function getPerfumeStockSellado(perfume) {
+    if (!perfume) return 0;
+    if (typeof perfume.stockSellado === 'number' && !isNaN(perfume.stockSellado)) {
+        return Math.max(0, Math.floor(perfume.stockSellado));
+    }
+    return Math.max(0, Math.floor(Number(perfume.stockSealed) || 0));
+}
+
+// Estado público de disponibilidad para decants (sin exponer números exactos al cliente)
+function getDecantStockStatus(perfume) {
+    const ml = getPerfumeStockMl(perfume);
+    if (ml >= 25) {
+        return { code: 'available', label: 'Stock disponible', hasDecantStock: true };
+    }
+    if (ml > 0) {
+        return { code: 'limited', label: 'Stock limitado', hasDecantStock: true };
+    }
+    return { code: 'out', label: 'Sin stock', hasDecantStock: false };
+}
+
+function getSealedStockStatus(perfume) {
+    const units = getPerfumeStockSellado(perfume);
+    if (units > 0) {
+        return { inStock: true, label: 'Disponible' };
+    }
+    return { inStock: false, label: 'Sin stock' };
+}
+
+function getTotalStock(perfume) {
+    return getPerfumeStockMl(perfume) + getPerfumeStockSellado(perfume);
+}
+
+// Resta mililitros exactos (5ml o 10ml por unidad) de stockMl y unidades de stockSellado al confirmar un pedido
+function deductOrderItemsFromCatalog(orderItems, baseListOverride) {
+    const baseList = normalizePerfumesList(baseListOverride || loadPerfumesCatalog());
+    const map = {};
+    baseList.forEach(p => { map[p.id] = p; });
+
+    const deductions = [];
+
+    (orderItems || []).forEach(item => {
+        if (!item || !item.perfumeId) return;
+        const perfume = map[item.perfumeId];
+        if (!perfume) return;
+
+        const qty = Math.max(1, parseInt(item.quantity, 10) || 1);
+        if (item.size === '5ml' || item.size === '10ml') {
+            const mlPerUnit = item.size === '10ml' ? 10 : 5;
+            const mlToSubtract = mlPerUnit * qty;
+            const prevMl = getPerfumeStockMl(perfume);
+            const nextMl = Math.max(0, prevMl - mlToSubtract);
+            perfume.stockMl = nextMl;
+            deductions.push({
+                perfumeId: perfume.id,
+                perfumeName: perfume.name,
+                type: 'ml',
+                subtracted: prevMl - nextMl,
+                remaining: nextMl
+            });
+        } else if (item.size === 'sealed') {
+            const prevUnits = getPerfumeStockSellado(perfume);
+            const nextUnits = Math.max(0, prevUnits - qty);
+            perfume.stockSellado = nextUnits;
+            deductions.push({
+                perfumeId: perfume.id,
+                perfumeName: perfume.name,
+                type: 'sealed',
+                subtracted: prevUnits - nextUnits,
+                remaining: nextUnits
+            });
+        }
+    });
+
+    savePerfumesCatalog(baseList);
+    return { updatedList: loadPerfumesCatalog(), deductions };
 }
 
 function getDefaultPerfumeImage(perfumeId) {
@@ -437,10 +529,8 @@ function buildCatalogJsFileContent(listOverride, timestampOverride) {
         sealedPrice: item.sealedPrice ?? null,
         price10ml: item.price10ml,
         price5ml: item.price5ml,
-        stock5ml: item.stock5ml,
-        stock10ml: item.stock10ml,
-        stockSealed: item.stockSealed,
-        stock: item.stock,
+        stockMl: getPerfumeStockMl(item),
+        stockSellado: getPerfumeStockSellado(item),
         bestSeller: Boolean(item.bestSeller),
         popularSize: normalizePopularSize(item.popularSize),
         isNew: Boolean(item.isNew),
@@ -453,7 +543,7 @@ function buildCatalogJsFileContent(listOverride, timestampOverride) {
     const fileContent = `/**
  * Datos del Catálogo y Stock de Perfumes — Golden Club
  * Archivo local fuente del inventario (ordenado alfabéticamente A-Z por marca y nombre).
- * Actualizado automáticamente desde el Panel Privado (GitHub) o mediante descarga manual.
+ * Stock unificado en mililitros (stockMl) para decants y unidades separadas (stockSellado) para botellas selladas.
  */
 window.CATALOG_UPDATED_AT = '${timestamp}';
 

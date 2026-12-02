@@ -226,7 +226,8 @@ function updateAdminSummaryStats() {
     if (!statsEl) return;
     const total = adminDraftPerfumes.length;
     const bestCount = adminDraftPerfumes.filter(p => p.bestSeller).length;
-    statsEl.textContent = `${total} perfumes · ${bestCount} destacados como más vendidos`;
+    const totalMl = adminDraftPerfumes.reduce((sum, p) => sum + getPerfumeStockMl(p), 0);
+    statsEl.textContent = `${total} perfumes · ${totalMl} ml totales en stock · ${bestCount} más vendidos`;
 }
 
 function filterAdminPerfumes(query) {
@@ -245,32 +246,112 @@ function clearAdminSearch() {
     if (input) input.focus();
 }
 
-function renderStockStepperHtml(perfumeId, field, label, value) {
-    const safeVal = Math.max(0, parseInt(value, 10) || 0);
+function getAdminMlBadgeInfo(ml) {
+    if (ml >= 25) {
+        return {
+            label: 'Cliente ve: Stock disponible',
+            cls: 'px-2 py-0.5 rounded-full text-[10px] font-heading font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30'
+        };
+    }
+    if (ml > 0) {
+        return {
+            label: 'Cliente ve: Stock limitado',
+            cls: 'px-2 py-0.5 rounded-full text-[10px] font-heading font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40'
+        };
+    }
+    return {
+        label: 'Cliente ve: Sin stock',
+        cls: 'px-2 py-0.5 rounded-full text-[10px] font-heading font-bold bg-red-500/15 text-red-300 border border-red-400/30'
+    };
+}
+
+function getAdminMlEquivText(ml) {
+    const safeMl = Math.max(0, Math.floor(Number(ml) || 0));
+    return `Hasta ${Math.floor(safeMl / 10)} decants de 10 ml o ${Math.floor(safeMl / 5)} de 5 ml`;
+}
+
+function renderStockMlControlHtml(perfume) {
+    const safeMl = getPerfumeStockMl(perfume);
+    const badgeInfo = getAdminMlBadgeInfo(safeMl);
     return `
-        <div class="bg-[#0B0604] border border-gold/20 rounded-xl p-2.5 flex flex-col justify-between gap-2">
-            <span class="text-[10px] font-heading font-bold uppercase tracking-wider text-gray-400 text-center">${label}</span>
+        <div class="lg:col-span-8 bg-[#0B0604] border border-gold/25 rounded-xl p-3 flex flex-col justify-between gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[10px] font-heading font-bold uppercase tracking-wider text-gold flex items-center gap-1.5">
+                    <i class="fa-solid fa-flask text-[10px]"></i>
+                    <span>Stock Decants (Mililitros)</span>
+                </span>
+                <span id="admin-ml-status-${perfume.id}" class="${badgeInfo.cls}">${badgeInfo.label}</span>
+            </div>
+
             <div class="flex items-center justify-between gap-1.5">
                 <button type="button"
-                        onclick="adjustAdminDraftStock('${perfumeId}', '${field}', -1)"
-                        aria-label="Restar ${label}"
-                        class="w-8 h-8 rounded-lg bg-white/5 hover:bg-gold hover:text-obsidian border border-gold/30 text-gold font-heading font-extrabold text-sm flex items-center justify-center transition-colors shrink-0">
+                        onclick="adjustAdminDraftStock('${perfume.id}', 'stockMl', -10)"
+                        class="px-2.5 h-9 rounded-lg bg-white/5 hover:bg-gold hover:text-obsidian border border-gold/30 text-gold font-heading font-extrabold text-xs flex items-center justify-center transition-colors shrink-0">
+                    -10ml
+                </button>
+                <button type="button"
+                        onclick="adjustAdminDraftStock('${perfume.id}', 'stockMl', -5)"
+                        class="px-2.5 h-9 rounded-lg bg-white/5 hover:bg-gold hover:text-obsidian border border-gold/30 text-gold font-heading font-extrabold text-xs flex items-center justify-center transition-colors shrink-0">
+                    -5ml
+                </button>
+
+                <div class="relative flex-1 min-w-[78px]">
+                    <input type="number"
+                           min="0"
+                           step="1"
+                           inputmode="numeric"
+                           id="admin-input-${perfume.id}-stockMl"
+                           value="${safeMl}"
+                           oninput="setAdminDraftStock('${perfume.id}', 'stockMl', this.value)"
+                           class="w-full bg-obsidian text-white text-center font-heading font-extrabold text-sm py-1.5 pl-2 pr-7 rounded-lg border border-white/20 focus:border-gold focus:outline-none">
+                    <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-heading font-bold text-gray-400 pointer-events-none">ml</span>
+                </div>
+
+                <button type="button"
+                        onclick="adjustAdminDraftStock('${perfume.id}', 'stockMl', 5)"
+                        class="px-2.5 h-9 rounded-lg bg-white/5 hover:bg-gold hover:text-obsidian border border-gold/30 text-gold font-heading font-extrabold text-xs flex items-center justify-center transition-colors shrink-0">
+                    +5ml
+                </button>
+                <button type="button"
+                        onclick="adjustAdminDraftStock('${perfume.id}', 'stockMl', 10)"
+                        class="px-2.5 h-9 rounded-lg bg-white/5 hover:bg-gold hover:text-obsidian border border-gold/30 text-gold font-heading font-extrabold text-xs flex items-center justify-center transition-colors shrink-0">
+                    +10ml
+                </button>
+            </div>
+
+            <span id="admin-ml-equiv-${perfume.id}" class="text-[10px] text-gray-400 font-heading text-center">${getAdminMlEquivText(safeMl)}</span>
+        </div>
+    `;
+}
+
+function renderStockSelladoControlHtml(perfume) {
+    const safeVal = getPerfumeStockSellado(perfume);
+    return `
+        <div class="lg:col-span-4 bg-[#0B0604] border border-gold/20 rounded-xl p-3 flex flex-col justify-between gap-2.5">
+            <span class="text-[10px] font-heading font-bold uppercase tracking-wider text-gray-300 text-center">Botella Sellada (unid.)</span>
+            <div class="flex items-center justify-between gap-1.5">
+                <button type="button"
+                        onclick="adjustAdminDraftStock('${perfume.id}', 'stockSellado', -1)"
+                        aria-label="Restar botella sellada"
+                        class="w-9 h-9 rounded-lg bg-white/5 hover:bg-gold hover:text-obsidian border border-gold/30 text-gold font-heading font-extrabold text-sm flex items-center justify-center transition-colors shrink-0">
                     -
                 </button>
                 <input type="number"
                        min="0"
+                       step="1"
                        inputmode="numeric"
-                       id="admin-input-${perfumeId}-${field}"
+                       id="admin-input-${perfume.id}-stockSellado"
                        value="${safeVal}"
-                       oninput="setAdminDraftStock('${perfumeId}', '${field}', this.value)"
-                       class="w-full min-w-[44px] bg-obsidian text-white text-center font-heading font-extrabold text-sm py-1.5 px-1 rounded-lg border border-white/15 focus:border-gold focus:outline-none">
+                       oninput="setAdminDraftStock('${perfume.id}', 'stockSellado', this.value)"
+                       class="w-full min-w-[52px] bg-obsidian text-white text-center font-heading font-extrabold text-sm py-1.5 px-1 rounded-lg border border-white/15 focus:border-gold focus:outline-none">
                 <button type="button"
-                        onclick="adjustAdminDraftStock('${perfumeId}', '${field}', 1)"
-                        aria-label="Sumar ${label}"
-                        class="w-8 h-8 rounded-lg bg-white/5 hover:bg-gold hover:text-obsidian border border-gold/30 text-gold font-heading font-extrabold text-sm flex items-center justify-center transition-colors shrink-0">
+                        onclick="adjustAdminDraftStock('${perfume.id}', 'stockSellado', 1)"
+                        aria-label="Sumar botella sellada"
+                        class="w-9 h-9 rounded-lg bg-white/5 hover:bg-gold hover:text-obsidian border border-gold/30 text-gold font-heading font-extrabold text-sm flex items-center justify-center transition-colors shrink-0">
                     +
                 </button>
             </div>
+            <span class="text-[10px] text-gray-500 font-heading text-center">Stock separado de decants</span>
         </div>
     `;
 }
@@ -377,11 +458,10 @@ function renderAdminDashboardList() {
                     </div>
                 </div>
 
-                <!-- 3 Controles de Stock Independientes -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-3 border-t border-white/10">
-                    ${renderStockStepperHtml(perfume.id, 'stock5ml', 'Decant 5 ml', perfume.stock5ml)}
-                    ${renderStockStepperHtml(perfume.id, 'stock10ml', 'Decant 10 ml', perfume.stock10ml)}
-                    ${renderStockStepperHtml(perfume.id, 'stockSealed', 'Sellado', perfume.stockSealed)}
+                <!-- Control Unificado de Mililitros (stockMl) + Botella Sellada (stockSellado) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 pt-3 border-t border-white/10">
+                    ${renderStockMlControlHtml(perfume)}
+                    ${renderStockSelladoControlHtml(perfume)}
                 </div>
 
                 <!-- Selector de Tamaño Más Vendido (solo visual en tarjeta, no altera orden de Más vendidos) -->
@@ -406,17 +486,35 @@ function renderAdminDashboardList() {
     }).join('');
 }
 
+function updateAdminCardLiveMlIndicators(perfume) {
+    if (!perfume) return;
+    const ml = getPerfumeStockMl(perfume);
+    const badgeEl = document.getElementById(`admin-ml-status-${perfume.id}`);
+    const equivEl = document.getElementById(`admin-ml-equiv-${perfume.id}`);
+    if (badgeEl) {
+        const info = getAdminMlBadgeInfo(ml);
+        badgeEl.textContent = info.label;
+        badgeEl.className = info.cls;
+    }
+    if (equivEl) {
+        equivEl.textContent = getAdminMlEquivText(ml);
+    }
+    updateAdminSummaryStats();
+}
+
 function adjustAdminDraftStock(perfumeId, field, delta) {
     const target = adminDraftPerfumes.find(p => p.id === perfumeId);
     if (!target) return;
-    const currentVal = typeof target[field] === 'number' ? target[field] : 0;
+    const currentVal = field === 'stockMl' ? getPerfumeStockMl(target) : getPerfumeStockSellado(target);
     const nextVal = Math.max(0, currentVal + delta);
     target[field] = nextVal;
-    target.stock = (target.stock5ml || 0) + (target.stock10ml || 0) + (target.stockSealed || 0);
 
     const inputEl = document.getElementById(`admin-input-${perfumeId}-${field}`);
     if (inputEl) inputEl.value = nextVal;
 
+    if (field === 'stockMl') {
+        updateAdminCardLiveMlIndicators(target);
+    }
     markAdminUnsaved();
 }
 
@@ -426,7 +524,10 @@ function setAdminDraftStock(perfumeId, field, rawValue) {
     const parsed = parseInt(rawValue, 10);
     const nextVal = isNaN(parsed) ? 0 : Math.max(0, parsed);
     target[field] = nextVal;
-    target.stock = (target.stock5ml || 0) + (target.stock10ml || 0) + (target.stockSealed || 0);
+
+    if (field === 'stockMl') {
+        updateAdminCardLiveMlIndicators(target);
+    }
     markAdminUnsaved();
 }
 
@@ -642,9 +743,8 @@ function openEditPerfumeModal(perfumeId) {
     document.getElementById('edit-price5').value = p.price5ml || 5500;
     document.getElementById('edit-price10').value = p.price10ml || 9000;
     document.getElementById('edit-sealed').value = p.sealedPrice || '';
-    document.getElementById('edit-stock5').value = typeof p.stock5ml === 'number' ? p.stock5ml : 10;
-    document.getElementById('edit-stock10').value = typeof p.stock10ml === 'number' ? p.stock10ml : 10;
-    document.getElementById('edit-stock-sealed').value = typeof p.stockSealed === 'number' ? p.stockSealed : 0;
+    document.getElementById('edit-stock-ml').value = getPerfumeStockMl(p);
+    document.getElementById('edit-stock-sellado').value = getPerfumeStockSellado(p);
     document.getElementById('edit-notes').value = p.notes || '';
     const editIsNewEl = document.getElementById('edit-is-new');
     if (editIsNewEl) editIsNewEl.checked = Boolean(p.isNew);
@@ -671,9 +771,8 @@ async function saveEditedPerfume(event) {
 
     const gender = document.getElementById('edit-gender').value;
     const sealedRaw = document.getElementById('edit-sealed').value.trim();
-    const stock5ml = Math.max(0, parseInt(document.getElementById('edit-stock5').value, 10) || 0);
-    const stock10ml = Math.max(0, parseInt(document.getElementById('edit-stock10').value, 10) || 0);
-    const stockSealed = Math.max(0, parseInt(document.getElementById('edit-stock-sealed').value, 10) || 0);
+    const stockMl = Math.max(0, parseInt(document.getElementById('edit-stock-ml').value, 10) || 0);
+    const stockSellado = Math.max(0, parseInt(document.getElementById('edit-stock-sellado').value, 10) || 0);
     const editIsNewEl = document.getElementById('edit-is-new');
     const isNew = editIsNewEl ? Boolean(editIsNewEl.checked) : Boolean(adminDraftPerfumes[idx].isNew);
     const updatedName = document.getElementById('edit-name').value.trim();
@@ -689,10 +788,8 @@ async function saveEditedPerfume(event) {
         price5ml: parseInt(document.getElementById('edit-price5').value, 10) || 5500,
         price10ml: parseInt(document.getElementById('edit-price10').value, 10) || 9000,
         sealedPrice: sealedRaw ? parseInt(sealedRaw, 10) : null,
-        stock5ml,
-        stock10ml,
-        stockSealed,
-        stock: stock5ml + stock10ml + stockSealed,
+        stockMl,
+        stockSellado,
         isNew,
         notes: document.getElementById('edit-notes').value.trim()
     };
@@ -791,9 +888,8 @@ async function saveNewPerfume(event) {
     const price10ml = parseInt(document.getElementById('new-price10').value, 10) || 9000;
     const sealedRaw = document.getElementById('new-sealed').value.trim();
     const sealedPrice = sealedRaw ? parseInt(sealedRaw, 10) : null;
-    const stock5ml = Math.max(0, parseInt(document.getElementById('new-stock5').value, 10) || 0);
-    const stock10ml = Math.max(0, parseInt(document.getElementById('new-stock10').value, 10) || 0);
-    const stockSealed = Math.max(0, parseInt(document.getElementById('new-stock-sealed').value, 10) || 0);
+    const stockMl = Math.max(0, parseInt(document.getElementById('new-stock-ml').value, 10) || 0);
+    const stockSellado = Math.max(0, parseInt(document.getElementById('new-stock-sellado').value, 10) || 0);
     const notes = document.getElementById('new-notes').value.trim();
     const photoFile = document.getElementById('new-photo').files[0];
     const newIsNewEl = document.getElementById('new-is-new');
@@ -808,10 +904,8 @@ async function saveNewPerfume(event) {
         sealedPrice,
         price10ml,
         price5ml,
-        stock5ml,
-        stock10ml,
-        stockSealed,
-        stock: stock5ml + stock10ml + stockSealed,
+        stockMl,
+        stockSellado,
         bestSeller: false,
         popularSize: 'none',
         isNew,
@@ -856,4 +950,156 @@ async function saveNewPerfume(event) {
         `¡${name} agregado y ordenado alfabéticamente!`,
         photoFile ? { pendingPhoto: { perfumeId: newPerfume.id, source: photoFile } } : undefined
     );
+}
+
+// --- Herramienta Rápida de Confirmación / Descuento de Pedido (Admin) ---
+let adminDeductLines = [];
+
+function openDeductOrderModal() {
+    adminDeductLines = [];
+    const modal = document.getElementById('deduct-order-modal');
+    const selectEl = document.getElementById('deduct-perfume-select');
+    const pasteEl = document.getElementById('deduct-wa-paste');
+    const qtyEl = document.getElementById('deduct-qty-input');
+    if (!modal || !selectEl) return;
+
+    selectEl.innerHTML = adminDraftPerfumes.map(p =>
+        `<option value="${p.id}">${p.brand} — ${p.name} (${getPerfumeStockMl(p)} ml | Sellado: ${getPerfumeStockSellado(p)})</option>`
+    ).join('');
+
+    if (pasteEl) pasteEl.value = '';
+    if (qtyEl) qtyEl.value = '1';
+    renderDeductLinesList();
+    modal.classList.remove('hidden');
+}
+
+function closeDeductOrderModal() {
+    const modal = document.getElementById('deduct-order-modal');
+    if (modal) modal.classList.add('hidden');
+}
+
+function addManualDeductLine() {
+    const selectEl = document.getElementById('deduct-perfume-select');
+    const sizeEl = document.getElementById('deduct-size-select');
+    const qtyEl = document.getElementById('deduct-qty-input');
+    if (!selectEl || !sizeEl || !qtyEl) return;
+
+    const perfumeId = selectEl.value;
+    const size = sizeEl.value;
+    const quantity = Math.max(1, parseInt(qtyEl.value, 10) || 1);
+    if (!perfumeId) return;
+
+    const existing = adminDeductLines.find(l => l.perfumeId === perfumeId && l.size === size);
+    if (existing) {
+        existing.quantity += quantity;
+    } else {
+        adminDeductLines.push({ perfumeId, size, quantity });
+    }
+    qtyEl.value = '1';
+    renderDeductLinesList();
+}
+
+function removeManualDeductLine(index) {
+    adminDeductLines.splice(index, 1);
+    renderDeductLinesList();
+}
+
+function parseWhatsAppOrderIntoDeductList() {
+    const pasteEl = document.getElementById('deduct-wa-paste');
+    if (!pasteEl || !pasteEl.value.trim()) {
+        showToast('Pegá primero el mensaje del pedido de WhatsApp.');
+        return;
+    }
+
+    const lines = pasteEl.value.split(/\r?\n/);
+    let matchedCount = 0;
+
+    lines.forEach(rawLine => {
+        const line = rawLine.trim();
+        if (!line) return;
+        const m = line.match(/(\d+)\s*x\s+(.+?)\s*[—\-]\s*(Decant\s*5\s*ml|Decant\s*10\s*ml|Botella\s*Sellada)/i);
+        if (!m) return;
+
+        const qty = Math.max(1, parseInt(m[1], 10) || 1);
+        const rawPerfumeName = m[2].trim().toLowerCase();
+        const rawSize = m[3].toLowerCase();
+
+        let size = '10ml';
+        if (rawSize.includes('5')) size = '5ml';
+        else if (rawSize.includes('sellada')) size = 'sealed';
+
+        const found = adminDraftPerfumes.find(p => (p.name || '').trim().toLowerCase() === rawPerfumeName)
+            || adminDraftPerfumes.find(p => rawPerfumeName.includes((p.name || '').trim().toLowerCase()));
+        if (!found) return;
+
+        const existing = adminDeductLines.find(l => l.perfumeId === found.id && l.size === size);
+        if (existing) {
+            existing.quantity += qty;
+        } else {
+            adminDeductLines.push({ perfumeId: found.id, size, quantity: qty });
+        }
+        matchedCount += 1;
+    });
+
+    if (matchedCount === 0) {
+        showToast('No se detectaron líneas con el formato del carrito. Podés cargarlas manualmente abajo.');
+        return;
+    }
+
+    pasteEl.value = '';
+    renderDeductLinesList();
+    showToast(`✓ ${matchedCount} ${matchedCount === 1 ? 'ítem detectado' : 'ítems detectados'} para descontar.`);
+}
+
+function renderDeductLinesList() {
+    const listEl = document.getElementById('deduct-lines-list');
+    const confirmBtn = document.getElementById('btn-confirm-deduct-order');
+    if (!listEl) return;
+
+    if (adminDeductLines.length === 0) {
+        listEl.innerHTML = '<p class="text-xs text-gray-400 text-center py-3">Agregá los productos vendidos o pegá el mensaje de WhatsApp arriba.</p>';
+        if (confirmBtn) confirmBtn.disabled = true;
+        return;
+    }
+
+    if (confirmBtn) confirmBtn.disabled = false;
+
+    listEl.innerHTML = adminDeductLines.map((line, idx) => {
+        const perfume = adminDraftPerfumes.find(p => p.id === line.perfumeId);
+        const name = perfume ? perfume.name : line.perfumeId;
+        let impactLabel = '';
+        if (line.size === '5ml') impactLabel = `-${line.quantity * 5} ml`;
+        else if (line.size === '10ml') impactLabel = `-${line.quantity * 10} ml`;
+        else impactLabel = `-${line.quantity} u. sellada`;
+
+        return `
+            <div class="flex items-center justify-between gap-2 bg-alabaster px-3 py-2 rounded-xl border border-gray-200 text-xs">
+                <div class="min-w-0">
+                    <strong class="font-heading font-bold text-obsidian">${line.quantity}x ${name}</strong>
+                    <span class="text-gray-500 ml-1">(${getSizeLabel(line.size)})</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-heading font-extrabold text-[10px]">${impactLabel}</span>
+                    <button type="button" onclick="removeManualDeductLine(${idx})" class="text-gray-400 hover:text-red-600">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+async function confirmAdminOrderDeduction() {
+    if (adminDeductLines.length === 0) return;
+
+    const { updatedList } = deductOrderItemsFromCatalog(adminDeductLines, adminDraftPerfumes);
+    adminDraftPerfumes = updatedList.map(item => ({ ...item }));
+    adminHasUnsavedChanges = false;
+    updateUnsavedChangesUI();
+    closeDeductOrderModal();
+    renderAdminDashboardList();
+    renderCatalog();
+    if (typeof renderAdminCostsView === 'function') renderAdminCostsView();
+
+    await syncAdminCatalogToSource('descontar pedido confirmado', '¡Stock descontado correctamente!');
 }

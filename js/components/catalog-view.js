@@ -133,8 +133,8 @@ function sortPerfumesList(list, sortBy) {
 function createProductCardHtml(perfume) {
     const waEnquiryMsg = `Hola Golden Club! Me interesa consultar por el perfume ${perfume.name}.`;
     const waUrl = `https://wa.me/${WA_PHONE}?text=${encodeURIComponent(waEnquiryMsg)}`;
-    const totalStock = getTotalStock(perfume);
-    const inStock = totalStock > 0;
+    const decantStatus = getDecantStockStatus(perfume);
+    const sealedStatus = getSealedStockStatus(perfume);
     const brandDisplay = extractBrandFromPerfume(perfume);
     const is5mlPopular = perfume.popularSize === '5ml';
     const is10mlPopular = perfume.popularSize === '10ml';
@@ -145,14 +145,23 @@ function createProductCardHtml(perfume) {
            </span>`
         : '';
 
-    const stockBadgeHtml = inStock
-        ? `<span class="text-[11px] font-heading font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5">
+    let stockBadgeHtml;
+    if (decantStatus.code === 'available') {
+        stockBadgeHtml = `<span class="text-[11px] font-heading font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5">
                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-               Stock: ${totalStock} disp.
-           </span>`
-        : `<span class="text-[11px] font-heading font-semibold px-2.5 py-1 rounded-full bg-red-50 text-red-600 border border-red-200">
-               Sin stock temporal
+               Stock disponible
            </span>`;
+    } else if (decantStatus.code === 'limited') {
+        stockBadgeHtml = `<span class="text-[11px] font-heading font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-300 flex items-center gap-1.5 shadow-sm">
+               <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+               Stock limitado
+           </span>`;
+    } else {
+        stockBadgeHtml = `<span class="text-[11px] font-heading font-semibold px-2.5 py-1 rounded-full bg-red-50 text-red-600 border border-red-200 flex items-center gap-1.5">
+               <span class="w-1.5 h-1.5 rounded-full bg-red-400"></span>
+               Sin stock
+           </span>`;
+    }
 
     const bestSellerBadgeHtml = perfume.bestSeller
         ? `<span class="text-[11px] font-heading font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-gold/15 text-gold-dark border border-gold/40 flex items-center gap-1">
@@ -161,10 +170,14 @@ function createProductCardHtml(perfume) {
            </span>`
         : '';
 
+    const sealedAvailabilityTag = sealedStatus.inStock
+        ? `<span class="ml-1 text-[10px] font-heading font-bold text-emerald-700">· Disponible</span>`
+        : `<span class="ml-1 text-[10px] font-heading font-medium text-gray-400">· Por encargo</span>`;
+
     const sealedHtml = perfume.sealedPrice
         ? `<div class="pt-1">
                <span class="text-xs text-gray-500">
-                   Botella sellada (Ref.): <strong class="text-obsidian font-heading font-bold">${formatARS(perfume.sealedPrice)}</strong>
+                   Botella sellada: <strong class="text-obsidian font-heading font-bold">${formatARS(perfume.sealedPrice)}</strong>${sealedAvailabilityTag}
                </span>
            </div>`
         : '';

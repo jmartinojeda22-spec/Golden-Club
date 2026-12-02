@@ -24,12 +24,61 @@ function getSizeLabel(size) {
     return size;
 }
 
+function getSizeMlRequirement(size) {
+    if (size === '5ml') return 5;
+    if (size === '10ml') return 10;
+    return 0;
+}
+
 function getStockForSize(perfume, size) {
     if (!perfume) return 0;
-    if (size === '5ml') return Math.max(0, Number(perfume.stock5ml) || 0);
-    if (size === '10ml') return Math.max(0, Number(perfume.stock10ml) || 0);
-    if (size === 'sealed') return Math.max(0, Number(perfume.stockSealed) || 0);
+    if (size === '5ml') return Math.floor(getPerfumeStockMl(perfume) / 5);
+    if (size === '10ml') return Math.floor(getPerfumeStockMl(perfume) / 10);
+    if (size === 'sealed') return getPerfumeStockSellado(perfume);
     return 0;
+}
+
+function getCartMlUsedForPerfume(perfumeId, excludeSize) {
+    return cartItems.reduce((sum, item) => {
+        if (item.perfumeId !== perfumeId) return sum;
+        if (excludeSize && item.size === excludeSize) return sum;
+        return sum + ((item.quantity || 0) * getSizeMlRequirement(item.size));
+    }, 0);
+}
+
+// Calcula cuántos decants o botellas adicionales de esta medida caben según los ml/unidades restantes
+function getRemainingCapacityForSize(perfume, size) {
+    if (!perfume) {
+        return { isDecant: size !== 'sealed', reqMl: getSizeMlRequirement(size), totalMl: 0, usedMlInCart: 0, remainingMl: 0, totalUnits: 0, usedUnits: 0, remainingUnits: 0, maxAdditionalUnits: 0 };
+    }
+
+    if (size === '5ml' || size === '10ml') {
+        const reqMl = getSizeMlRequirement(size);
+        const totalMl = getPerfumeStockMl(perfume);
+        const usedMlInCart = getCartMlUsedForPerfume(perfume.id);
+        const remainingMl = Math.max(0, totalMl - usedMlInCart);
+        const maxAdditionalUnits = Math.floor(remainingMl / reqMl);
+        return {
+            isDecant: true,
+            reqMl,
+            totalMl,
+            usedMlInCart,
+            remainingMl,
+            maxAdditionalUnits
+        };
+    }
+
+    const totalUnits = getPerfumeStockSellado(perfume);
+    const usedUnits = getCartItemQuantity(perfume.id, 'sealed');
+    const remainingUnits = Math.max(0, totalUnits - usedUnits);
+    return {
+        isDecant: false,
+        reqMl: 0,
+        totalUnits,
+        usedUnits,
+        remainingUnits,
+        maxAdditionalUnits: remainingUnits
+    };
 }
 
 function getPriceForSize(perfume, size) {
@@ -73,7 +122,7 @@ function saveCartToStorage() {
     } catch (e) {}
 }
 
-// Sincroniza el carrito con el catálogo vigente: actualiza precios reales, ajusta stock y quita agotados
+// Sincroniza el carrito con el catálogo vigente evaluando el pozo compartido de mililitros (stockMl) y stockSellado
 function syncCartWithLiveCatalog(options) {
     const opts = options || {};
     const catalog = loadPerfumesCatalog();
@@ -84,6 +133,8 @@ function syncCartWithLiveCatalog(options) {
     let removedCount = 0;
     let adjustedStockCount = 0;
     let priceChangedCount = 0;
+    const usedMlByPerfume = {};
+    const usedSealedByPerfume = {};
     const synced = [];
 
     cartItems.forEach(item => {
@@ -94,13 +145,30 @@ function syncCartWithLiveCatalog(options) {
             return;
         }
         const livePrice = getPriceForSize(perfume, item.size);
-        const maxStock = getStockForSize(perfume, item.size);
-        if (livePrice <= 0 || maxStock <= 0) {
+        if (livePrice <= 0) {
             changed = true;
             removedCount += 1;
             return;
         }
-        const clampedQty = Math.min(item.quantity, maxStock);
+
+        let maxUnitsForRow = 0;
+        if (item.size === '5ml' || item.size === '10ml') {
+            const reqMl = getSizeMlRequirement(item.size);
+            const alreadyUsedMl = usedMlByPerfume[perfume.id] || 0;
+            const availMl = Math.max(0, getPerfumeStockMl(perfume) - alreadyUsedMl);
+            maxUnitsForRow = Math.floor(availMl / reqMl);
+        } else if (item.size === 'sealed') {
+            const alreadyUsedSealed = usedSealedByPerfume[perfume.id] || 0;
+            maxUnitsForRow = Math.max(0, getPerfumeStockSellado(perfume) - alreadyUsedSealed);
+        }
+
+        if (maxUnitsForRow <= 0) {
+            changed = true;
+            removedCount += 1;
+            return;
+        }
+
+        const clampedQty = Math.min(item.quantity, maxUnitsForRow);
         if (clampedQty !== item.quantity) {
             changed = true;
             adjustedStockCount += 1;
@@ -111,6 +179,13 @@ function syncCartWithLiveCatalog(options) {
         } else if (item.unitPrice === null) {
             changed = true;
         }
+
+        if (item.size === '5ml' || item.size === '10ml') {
+            usedMlByPerfume[perfume.id] = (usedMlByPerfume[perfume.id] || 0) + (clampedQty * getSizeMlRequirement(item.size));
+        } else if (item.size === 'sealed') {
+            usedSealedByPerfume[perfume.id] = (usedSealedByPerfume[perfume.id] || 0) + clampedQty;
+        }
+
         synced.push({
             perfumeId: item.perfumeId,
             size: item.size,
@@ -128,9 +203,9 @@ function syncCartWithLiveCatalog(options) {
     if (opts.notify && (removedCount > 0 || adjustedStockCount > 0 || priceChangedCount > 0)) {
         const notices = [];
         if (priceChangedCount > 0) notices.push('precios actualizados');
-        if (adjustedStockCount > 0 || removedCount > 0) notices.push('stock disponible');
+        if (adjustedStockCount > 0 || removedCount > 0) notices.push('disponibilidad actual');
         if (typeof showToast === 'function') {
-            showToast(`Actualizamos tu carrito según ${notices.join(' y ')} vigentes.`);
+            showToast(`Actualizamos tu carrito según ${notices.join(' y ')}.`);
         }
     }
 
@@ -163,22 +238,35 @@ function addItemToCart(perfumeId, size, quantity) {
     const perfume = catalog.find(p => p.id === perfumeId);
     if (!perfume) return { ok: false, reason: 'Producto no encontrado.' };
 
-    const maxStock = getStockForSize(perfume, size);
     const unitPrice = getPriceForSize(perfume, size);
-    if (unitPrice <= 0 || maxStock <= 0) {
-        return { ok: false, reason: `Sin stock disponible en ${getSizeLabel(size)}.` };
+    if (unitPrice <= 0) {
+        return { ok: false, reason: `Medida no disponible en ${getSizeLabel(size)}.` };
+    }
+
+    const cap = getRemainingCapacityForSize(perfume, size);
+    if (cap.isDecant) {
+        if (cap.totalMl <= 0) {
+            return { ok: false, reason: 'Sin stock disponible para decants de este perfume.' };
+        }
+        if (cap.totalMl < cap.reqMl) {
+            return { ok: false, reason: 'No hay suficientes ml disponibles para esta medida.' };
+        }
+        if (cap.maxAdditionalUnits <= 0) {
+            return { ok: false, reason: 'No hay suficientes ml disponibles para sumar esta medida (revisá tu carrito).' };
+        }
+    } else {
+        if (cap.totalUnits <= 0) {
+            return { ok: false, reason: 'Botella sellada sin stock inmediato.' };
+        }
+        if (cap.maxAdditionalUnits <= 0) {
+            return { ok: false, reason: 'Ya agregaste el máximo disponible de botella sellada en tu carrito.' };
+        }
     }
 
     const qtyToAdd = Math.max(1, parseInt(quantity, 10) || 1);
     const existing = cartItems.find(item => item.perfumeId === perfumeId && item.size === size);
-    const currentInCart = existing ? existing.quantity : 0;
-    const remaining = maxStock - currentInCart;
+    const finalAdd = Math.min(qtyToAdd, cap.maxAdditionalUnits);
 
-    if (remaining <= 0) {
-        return { ok: false, reason: `Ya tenés el máximo disponible (${maxStock}) en tu carrito.` };
-    }
-
-    const finalAdd = Math.min(qtyToAdd, remaining);
     if (existing) {
         existing.quantity += finalAdd;
         existing.unitPrice = unitPrice;
@@ -217,10 +305,14 @@ function updateCartItemQuantity(perfumeId, size, delta) {
         return;
     }
 
-    const maxStock = getStockForSize(perfume, size);
-    if (next > maxStock) {
-        showToast(`Stock máximo disponible para ${getSizeLabel(size)}: ${maxStock} u.`);
-        return;
+    if (delta > 0) {
+        const cap = getRemainingCapacityForSize(perfume, size);
+        if (cap.maxAdditionalUnits < delta) {
+            showToast(cap.isDecant
+                ? 'No hay suficientes ml disponibles para sumar otra unidad de esta medida.'
+                : 'No hay más unidades de botella sellada disponibles.');
+            return;
+        }
     }
 
     cartItems[idx].quantity = next;
@@ -356,8 +448,8 @@ function renderCartDrawer() {
 
         const unitPrice = getPriceForSize(perfume, item.size);
         const subtotal = unitPrice * item.quantity;
-        const maxStock = getStockForSize(perfume, item.size);
-        const atMaxStock = item.quantity >= maxStock;
+        const cap = getRemainingCapacityForSize(perfume, item.size);
+        const atMaxStock = cap.maxAdditionalUnits <= 0;
         grandTotal += subtotal;
 
         return `
@@ -408,7 +500,7 @@ function renderCartDrawer() {
 
                         <div class="text-right">
                             <span class="font-heading font-black text-sm text-obsidian">${formatARS(subtotal)}</span>
-                            ${atMaxStock ? `<span class="block text-[9px] text-amber-600 font-heading font-semibold">Máx. stock (${maxStock})</span>` : ''}
+                            ${atMaxStock ? `<span class="block text-[9px] text-amber-600 font-heading font-semibold">Máx. disponible</span>` : ''}
                         </div>
                     </div>
                 </div>
@@ -418,6 +510,28 @@ function renderCartDrawer() {
 
     if (totalEl) totalEl.textContent = formatARS(grandTotal);
     if (waBtn) waBtn.href = buildCartWhatsAppUrl(catalogMap, grandTotal);
+}
+
+// Al confirmar el pedido por WhatsApp, descuenta 5ml por cada 5ml, 10ml por cada 10ml y 1 unidad por cada sellado
+function handleCartWhatsAppCheckout() {
+    if (!cartItems || cartItems.length === 0) return;
+    const orderedSnapshot = cartItems.map(item => ({ ...item }));
+
+    setTimeout(() => {
+        if (typeof deductOrderItemsFromCatalog === 'function') {
+            deductOrderItemsFromCatalog(orderedSnapshot);
+        }
+        cartItems = [];
+        saveCartToStorage();
+        updateFloatingCartBadge(false);
+        renderCartDrawer();
+        closeCartDrawer();
+        renderCatalog();
+        if (typeof refreshAdminDraftFromStorage === 'function' && typeof isAdminAuthenticated === 'function' && isAdminAuthenticated()) {
+            refreshAdminDraftFromStorage();
+        }
+        showToast('¡Pedido generado en WhatsApp!');
+    }, 180);
 }
 
 function openCartDrawer() {

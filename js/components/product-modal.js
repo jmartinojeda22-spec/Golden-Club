@@ -1,8 +1,8 @@
 /**
  * Componente visual del modal de detalle de producto:
- * - Selector de medida (Decant 5ml, Decant 10ml y Botella Sellada) con validación de stock real.
- * - Selector de cantidad con tope según stock disponible (descontando unidades ya en el carrito).
- * - Botón principal "Agregar al carrito" y opción secundaria de compra rápida por WhatsApp / Mercado Pago.
+ * - Selector de medida (Decant 5ml, Decant 10ml y Botella Sellada) validado sobre el pozo unificado en mililitros (stockMl) y stockSellado.
+ * - Muestra estados claros ("Stock disponible", "Stock limitado", "Sin stock") sin exponer números exactos al cliente.
+ * - Valida los ml combinados que el cliente ya tenga cargados en el carrito para ese mismo perfume.
  */
 let modalQuantity = 1;
 
@@ -37,15 +37,49 @@ function updateMostChosenBadge(perfumeId) {
     }
 }
 
-function renderOptionStockBadge(elId, stockCount) {
+function renderModalOptionBadge(elId, perfume, size) {
     const el = document.getElementById(elId);
-    if (!el) return;
-    if (stockCount > 0) {
-        el.textContent = `Disp.: ${stockCount}`;
-        el.className = 'text-[9px] font-heading font-semibold text-emerald-700';
-    } else {
+    if (!el || !perfume) return;
+
+    const cap = getRemainingCapacityForSize(perfume, size);
+
+    if (size === 'sealed') {
+        if (cap.totalUnits <= 0) {
+            el.textContent = 'Por encargo';
+            el.className = 'text-[9px] font-heading font-semibold text-gray-500';
+        } else if (cap.maxAdditionalUnits <= 0) {
+            el.textContent = 'En tu carrito';
+            el.className = 'text-[9px] font-heading font-bold text-amber-700';
+        } else {
+            el.textContent = 'Disponible';
+            el.className = 'text-[9px] font-heading font-semibold text-emerald-700';
+        }
+        return;
+    }
+
+    if (cap.totalMl <= 0) {
         el.textContent = 'Sin stock';
         el.className = 'text-[9px] font-heading font-bold text-red-600';
+    } else if (cap.totalMl < cap.reqMl) {
+        el.textContent = 'Sin ml suficientes';
+        el.className = 'text-[9px] font-heading font-bold text-amber-700';
+    } else if (cap.maxAdditionalUnits <= 0) {
+        el.textContent = 'En tu carrito';
+        el.className = 'text-[9px] font-heading font-bold text-amber-700';
+    } else if (cap.totalMl < 25) {
+        el.textContent = 'Stock limitado';
+        el.className = 'text-[9px] font-heading font-bold text-amber-700';
+    } else {
+        el.textContent = 'Stock disponible';
+        el.className = 'text-[9px] font-heading font-semibold text-emerald-700';
+    }
+}
+
+function renderAllModalOptionBadges(perfume) {
+    renderModalOptionBadge('modal-stock-5ml', perfume, '5ml');
+    renderModalOptionBadge('modal-stock-10ml', perfume, '10ml');
+    if (perfume && perfume.sealedPrice) {
+        renderModalOptionBadge('modal-stock-sealed', perfume, 'sealed');
     }
 }
 
@@ -59,7 +93,9 @@ function pickInitialAvailableSize(perfume) {
     for (let i = 0; i < order.length; i++) {
         const candidate = order[i];
         if (candidate === 'sealed' && !perfume.sealedPrice) continue;
-        if (getStockForSize(perfume, candidate) > 0) return candidate;
+        if (getRemainingCapacityForSize(perfume, candidate).maxAdditionalUnits > 0) {
+            return candidate;
+        }
     }
     return preferred;
 }
@@ -84,21 +120,18 @@ function openProductModal(perfumeId) {
     document.getElementById('modal-price-10ml').textContent = formatARS(perfume.price10ml);
     document.getElementById('modal-bottle-container').innerHTML = renderProductVisual(perfume);
 
-    // Stock visual en cada opción
-    renderOptionStockBadge('modal-stock-5ml', getStockForSize(perfume, '5ml'));
-    renderOptionStockBadge('modal-stock-10ml', getStockForSize(perfume, '10ml'));
-
     // Opción Botella Sellada (si tiene precio cargado)
     const sealedBtn = document.getElementById('btn-size-sealed');
     if (sealedBtn) {
         if (perfume.sealedPrice) {
             sealedBtn.classList.remove('hidden');
             document.getElementById('modal-price-sealed').textContent = formatARS(perfume.sealedPrice);
-            renderOptionStockBadge('modal-stock-sealed', getStockForSize(perfume, 'sealed'));
         } else {
             sealedBtn.classList.add('hidden');
         }
     }
+
+    renderAllModalOptionBadges(perfume);
 
     // Oculta panel de Mercado Pago inicialmente
     document.getElementById('mp-panel').classList.add('hidden');
@@ -106,7 +139,7 @@ function openProductModal(perfumeId) {
     // Actualiza insignia "Más elegido"
     updateMostChosenBadge(perfume.id);
 
-    // Preselecciona la medida más elegida que tenga stock disponible
+    // Preselecciona la medida más elegida que tenga ml/unidades disponibles
     const initialSize = pickInitialAvailableSize(perfume);
     applySizeUI(initialSize);
 
@@ -125,24 +158,12 @@ function handleBackdropClick(event) {
     }
 }
 
-function getModalRemainingStock(perfume, size) {
-    const totalStock = getStockForSize(perfume, size);
-    const alreadyInCart = typeof getCartItemQuantity === 'function'
-        ? getCartItemQuantity(perfume.id, size)
-        : 0;
-    return {
-        totalStock,
-        alreadyInCart,
-        remaining: Math.max(0, totalStock - alreadyInCart)
-    };
-}
-
-function styleSizeOptionButton(btn, icon, isSelected, hasStock, isFullWidth) {
+function styleSizeOptionButton(btn, icon, isSelected, canSelectMore, isFullWidth) {
     if (!btn || !icon) return;
     const widthAndPadding = isFullWidth ? 'w-full px-3 py-2 rounded-xl' : 'p-2.5 sm:p-3 rounded-xl';
 
-    if (!hasStock) {
-        btn.className = `relative ${widthAndPadding} border-2 ${isSelected ? 'border-red-300 bg-red-50/40' : 'border-gray-200 bg-gray-50/80'} text-left transition-all duration-200 focus:outline-none opacity-75`;
+    if (!canSelectMore) {
+        btn.className = `relative ${widthAndPadding} border-2 ${isSelected ? 'border-amber-400 bg-amber-50/50' : 'border-gray-200 bg-gray-50/80'} text-left transition-all duration-200 focus:outline-none opacity-65`;
         icon.className = 'w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center shrink-0';
         icon.querySelector('i').classList.add('hidden');
         return;
@@ -163,15 +184,18 @@ function updateModalPricingAndActions() {
     const perfume = AppState.currentPerfume;
     if (!perfume) return;
 
+    renderAllModalOptionBadges(perfume);
+
     const size = AppState.activeSize;
     const sizeLabel = getSizeLabel(size);
     const unitPrice = getPriceForSize(perfume, size);
-    const { totalStock, alreadyInCart, remaining } = getModalRemainingStock(perfume, size);
+    const cap = getRemainingCapacityForSize(perfume, size);
+    const maxUnitsCanAdd = cap.maxAdditionalUnits;
 
-    if (remaining <= 0) {
+    if (maxUnitsCanAdd <= 0) {
         modalQuantity = 0;
     } else {
-        modalQuantity = Math.min(Math.max(1, modalQuantity), remaining);
+        modalQuantity = Math.min(Math.max(1, modalQuantity), maxUnitsCanAdd);
     }
 
     const effectiveQty = modalQuantity > 0 ? modalQuantity : 1;
@@ -179,7 +203,7 @@ function updateModalPricingAndActions() {
     const formattedUnit = formatARS(unitPrice);
     const formattedTotal = formatARS(totalPrice);
 
-    // Controles de cantidad y texto de stock disponible
+    // Controles de cantidad y etiqueta de estado (sin números exactos)
     const qtyValEl = document.getElementById('modal-qty-value');
     const qtyMinusBtn = document.getElementById('modal-qty-minus');
     const qtyPlusBtn = document.getElementById('modal-qty-plus');
@@ -187,21 +211,34 @@ function updateModalPricingAndActions() {
 
     if (qtyValEl) qtyValEl.textContent = modalQuantity;
     if (qtyMinusBtn) qtyMinusBtn.disabled = modalQuantity <= 1;
-    if (qtyPlusBtn) qtyPlusBtn.disabled = remaining <= 0 || modalQuantity >= remaining;
+    if (qtyPlusBtn) qtyPlusBtn.disabled = maxUnitsCanAdd <= 0 || modalQuantity >= maxUnitsCanAdd;
 
     if (stockHintEl) {
-        if (totalStock <= 0) {
-            stockHintEl.textContent = `Sin stock en ${sizeLabel}`;
-            stockHintEl.className = 'text-[10px] font-heading font-bold text-red-600';
-        } else if (remaining <= 0) {
-            stockHintEl.textContent = `Ya tenés el máximo (${totalStock}) en tu carrito`;
-            stockHintEl.className = 'text-[10px] font-heading font-bold text-amber-600';
-        } else if (alreadyInCart > 0) {
-            stockHintEl.textContent = `Disp.: ${remaining} (${alreadyInCart} en carrito)`;
-            stockHintEl.className = 'text-[10px] font-heading font-semibold text-emerald-700';
+        if (cap.isDecant) {
+            if (cap.totalMl <= 0) {
+                stockHintEl.textContent = 'Sin stock para decants';
+                stockHintEl.className = 'text-[10px] font-heading font-bold text-red-600 block';
+            } else if (cap.totalMl < cap.reqMl || maxUnitsCanAdd <= 0) {
+                stockHintEl.textContent = 'No hay suficientes ml disponibles para esta medida';
+                stockHintEl.className = 'text-[10px] font-heading font-bold text-amber-700 block';
+            } else if (cap.totalMl < 25) {
+                stockHintEl.textContent = 'Stock limitado';
+                stockHintEl.className = 'text-[10px] font-heading font-bold text-amber-700 block';
+            } else {
+                stockHintEl.textContent = 'Stock disponible';
+                stockHintEl.className = 'text-[10px] font-heading font-semibold text-emerald-700 block';
+            }
         } else {
-            stockHintEl.textContent = `Stock disponible: ${totalStock}`;
-            stockHintEl.className = 'text-[10px] font-heading font-semibold text-gray-500';
+            if (cap.totalUnits <= 0) {
+                stockHintEl.textContent = 'Botella sellada por encargo (consultar)';
+                stockHintEl.className = 'text-[10px] font-heading font-semibold text-gray-500 block';
+            } else if (maxUnitsCanAdd <= 0) {
+                stockHintEl.textContent = 'Ya tenés la botella disponible en tu carrito';
+                stockHintEl.className = 'text-[10px] font-heading font-bold text-amber-700 block';
+            } else {
+                stockHintEl.textContent = 'Botella sellada disponible';
+                stockHintEl.className = 'text-[10px] font-heading font-semibold text-emerald-700 block';
+            }
         }
     }
 
@@ -215,23 +252,32 @@ function updateModalPricingAndActions() {
     const addBtn = document.getElementById('btn-add-to-cart');
     const addBtnLabel = document.getElementById('btn-add-to-cart-label');
     if (addBtn && addBtnLabel) {
-        if (remaining > 0) {
+        if (maxUnitsCanAdd > 0) {
             addBtn.disabled = false;
             addBtn.className = 'w-full py-3 px-4 rounded-xl bg-obsidian hover:bg-gold text-gold hover:text-obsidian border border-gold font-heading font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-luxury transition-all duration-200 cursor-pointer';
             addBtnLabel.textContent = `Agregar al carrito · ${formattedTotal}`;
         } else {
             addBtn.disabled = true;
             addBtn.className = 'w-full py-3 px-4 rounded-xl bg-gray-200 text-gray-500 border border-gray-300 font-heading font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-not-allowed';
-            addBtnLabel.textContent = totalStock <= 0 ? 'Sin stock en esta medida' : 'Máximo stock ya en carrito';
+            if (cap.isDecant) {
+                addBtnLabel.textContent = cap.totalMl <= 0
+                    ? 'Sin stock disponible'
+                    : 'No hay suficientes ml disponibles';
+            } else {
+                addBtnLabel.textContent = cap.totalUnits <= 0
+                    ? 'Consultar botella sellada por WhatsApp'
+                    : 'Máximo disponible en tu carrito';
+            }
         }
     }
 
     // Botón secundario discreto: Compra rápida solo de este producto por WhatsApp
     const waBtn = document.getElementById('btn-whatsapp-order');
+    const hasBaseAvailability = cap.isDecant ? (cap.totalMl >= cap.reqMl) : (cap.totalUnits > 0);
     const qtyText = effectiveQty > 1 ? `${effectiveQty} unidades de ` : '';
     const orderMsg = `Hola Golden Club! Quiero pedir ${qtyText}${sizeLabel} de ${perfume.name} (${effectiveQty > 1 ? `${formattedUnit} c/u = ${formattedTotal}` : formattedTotal}).`;
     if (waBtn) {
-        if (totalStock > 0) {
+        if (hasBaseAvailability) {
             waBtn.href = `https://wa.me/${WA_PHONE}?text=${encodeURIComponent(orderMsg)}`;
             waBtn.classList.remove('opacity-50', 'pointer-events-none');
         } else {
@@ -255,14 +301,14 @@ function applySizeUI(size) {
         document.getElementById('btn-size-5ml'),
         document.getElementById('check-icon-5ml'),
         size === '5ml',
-        getStockForSize(perfume, '5ml') > 0,
+        getRemainingCapacityForSize(perfume, '5ml').maxAdditionalUnits > 0,
         false
     );
     styleSizeOptionButton(
         document.getElementById('btn-size-10ml'),
         document.getElementById('check-icon-10ml'),
         size === '10ml',
-        getStockForSize(perfume, '10ml') > 0,
+        getRemainingCapacityForSize(perfume, '10ml').maxAdditionalUnits > 0,
         false
     );
     if (perfume.sealedPrice) {
@@ -270,7 +316,7 @@ function applySizeUI(size) {
             document.getElementById('btn-size-sealed'),
             document.getElementById('check-icon-sealed'),
             size === 'sealed',
-            getStockForSize(perfume, 'sealed') > 0,
+            getRemainingCapacityForSize(perfume, 'sealed').maxAdditionalUnits > 0,
             true
         );
     }
@@ -280,25 +326,44 @@ function applySizeUI(size) {
 
 function selectDecantSize(size) {
     if (!AppState.currentPerfume) return;
-    if (size === '5ml' || size === '10ml') {
-        recordSelection(AppState.currentPerfume.id, size);
+    const perfume = AppState.currentPerfume;
+    const cap = getRemainingCapacityForSize(perfume, size);
+
+    if (cap.maxAdditionalUnits <= 0) {
+        if (cap.isDecant) {
+            showToast(cap.totalMl <= 0
+                ? 'Este perfume se encuentra sin stock para decants.'
+                : 'No hay suficientes ml disponibles para esta medida.');
+        } else {
+            showToast(cap.totalUnits <= 0
+                ? 'Botella sellada disponible únicamente por encargo.'
+                : 'Ya agregaste las unidades disponibles en tu carrito.');
+        }
+    } else if (size === '5ml' || size === '10ml') {
+        recordSelection(perfume.id, size);
     }
+
     applySizeUI(size);
 }
 
 function changeModalQuantity(delta) {
     const perfume = AppState.currentPerfume;
     if (!perfume) return;
-    const { remaining, totalStock } = getModalRemainingStock(perfume, AppState.activeSize);
-    if (remaining <= 0) {
-        showToast(totalStock <= 0 ? 'Sin stock en esta medida.' : `Ya alcanzaste el stock máximo (${totalStock}) en tu carrito.`);
+    const cap = getRemainingCapacityForSize(perfume, AppState.activeSize);
+
+    if (cap.maxAdditionalUnits <= 0) {
+        showToast(cap.isDecant
+            ? 'No hay suficientes ml disponibles para esta medida.'
+            : 'No hay unidades disponibles para agregar.');
         return;
     }
 
     const next = modalQuantity + delta;
     if (next < 1) return;
-    if (next > remaining) {
-        showToast(`Solo quedan ${remaining} unidades disponibles para agregar.`);
+    if (next > cap.maxAdditionalUnits) {
+        showToast(cap.isDecant
+            ? 'No hay suficientes ml disponibles para sumar más unidades de esta medida.'
+            : 'No hay más unidades de botella sellada disponibles.');
         return;
     }
 
@@ -312,7 +377,7 @@ function addCurrentSelectionToCart() {
 
     const result = addItemToCart(perfume.id, AppState.activeSize, modalQuantity);
     if (!result.ok) {
-        showToast(result.reason || 'No se pudo agregar al carrito.');
+        showToast(result.reason || 'No hay suficientes ml disponibles para esta medida.');
         updateModalPricingAndActions();
         return;
     }

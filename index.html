@@ -826,6 +826,10 @@
                                 <i class="fa-solid fa-plus text-gold"></i>
                                 <span>Nuevo Perfume</span>
                             </button>
+                            <button type="button" onclick="openDeductOrderModal()" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500 hover:text-obsidian text-emerald-300 border border-emerald-400/35 font-heading font-bold uppercase tracking-wider transition-colors flex items-center gap-1.5">
+                                <i class="fa-solid fa-receipt"></i>
+                                <span>Descontar Pedido</span>
+                            </button>
                             <button type="button" onclick="downloadAdminHtmlFile()" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-gold hover:text-obsidian text-gold border border-gold/30 font-heading font-bold uppercase tracking-wider transition-colors flex items-center gap-1.5">
                                 <i class="fa-solid fa-file-code"></i>
                                 <span>Guardar y Descargar Web con mis Cambios (.html)</span>
@@ -1070,18 +1074,14 @@
                         <input type="number" id="new-sealed" placeholder="Opcional" class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-gold focus:outline-none">
                     </div>
                 </div>
-                <div class="grid grid-cols-3 gap-2.5">
+                <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block font-heading font-bold text-[11px] text-obsidian mb-1">Stock 5ml *</label>
-                        <input type="number" id="new-stock5" min="0" value="10" required class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-gold focus:outline-none">
+                        <label class="block font-heading font-bold text-[11px] text-obsidian mb-1">Stock Decants (ml totales) *</label>
+                        <input type="number" id="new-stock-ml" min="0" step="1" value="100" required placeholder="Ej: 100" class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-gold focus:outline-none">
                     </div>
                     <div>
-                        <label class="block font-heading font-bold text-[11px] text-obsidian mb-1">Stock 10ml *</label>
-                        <input type="number" id="new-stock10" min="0" value="10" required class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-gold focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block font-heading font-bold text-[11px] text-obsidian mb-1">Stock Sellado *</label>
-                        <input type="number" id="new-stock-sealed" min="0" value="1" required class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-gold focus:outline-none">
+                        <label class="block font-heading font-bold text-[11px] text-obsidian mb-1">Botella Sellada (unid.) *</label>
+                        <input type="number" id="new-stock-sellado" min="0" step="1" value="0" required class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-gold focus:outline-none">
                     </div>
                 </div>
                 <div>
@@ -1155,18 +1155,14 @@
                         <input type="number" id="edit-sealed" class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-gold focus:outline-none">
                     </div>
                 </div>
-                <div class="grid grid-cols-3 gap-2.5">
+                <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block font-heading font-bold text-[11px] text-obsidian mb-1">Stock 5ml *</label>
-                        <input type="number" id="edit-stock5" min="0" required class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-gold focus:outline-none">
+                        <label class="block font-heading font-bold text-[11px] text-obsidian mb-1">Stock Decants (ml totales) *</label>
+                        <input type="number" id="edit-stock-ml" min="0" step="1" required class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-gold focus:outline-none">
                     </div>
                     <div>
-                        <label class="block font-heading font-bold text-[11px] text-obsidian mb-1">Stock 10ml *</label>
-                        <input type="number" id="edit-stock10" min="0" required class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-gold focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block font-heading font-bold text-[11px] text-obsidian mb-1">Stock Sellado *</label>
-                        <input type="number" id="edit-stock-sealed" min="0" required class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-gold focus:outline-none">
+                        <label class="block font-heading font-bold text-[11px] text-obsidian mb-1">Botella Sellada (unid.) *</label>
+                        <input type="number" id="edit-stock-sellado" min="0" step="1" required class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-gold focus:outline-none">
                     </div>
                 </div>
                 <div>
@@ -1192,6 +1188,62 @@
                     <button type="submit" class="px-5 py-2.5 rounded-xl bg-obsidian text-gold font-heading font-bold text-xs uppercase tracking-wider hover:bg-gold hover:text-obsidian transition-colors">Guardar Cambios</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- ====================================================
+         MODAL PARA DESCONTAR PEDIDO / REGISTRAR VENTA (SOLO ADMIN)
+    ==================================================== -->
+    <div id="deduct-order-modal" class="fixed inset-0 z-[60] hidden modal-backdrop flex items-center justify-center p-4 overflow-y-auto" onclick="if(event.target.id==='deduct-order-modal') closeDeductOrderModal()">
+        <div class="bg-white rounded-3xl max-w-lg w-full border border-gold/50 shadow-2xl overflow-hidden my-8" onclick="event.stopPropagation()">
+            <div class="bg-obsidian text-white px-6 py-4 flex items-center justify-between border-b border-gold/40">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-receipt text-gold"></i>
+                    <h3 class="font-heading font-bold text-sm uppercase tracking-wider">Confirmar Pedido y Descontar Stock</h3>
+                </div>
+                <button type="button" onclick="closeDeductOrderModal()" class="w-8 h-8 rounded-full bg-white/10 text-white hover:text-gold flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4 text-xs sm:text-sm text-obsidian">
+                <!-- Opción rápida: pegar mensaje de WhatsApp del carrito -->
+                <div class="bg-alabaster border border-gray-200 rounded-2xl p-3 space-y-2">
+                    <label for="deduct-wa-paste" class="block font-heading font-bold text-[11px] uppercase tracking-wider text-gray-600">
+                        Pegar mensaje de pedido de WhatsApp (Opcional)
+                    </label>
+                    <textarea id="deduct-wa-paste" rows="2" placeholder="Ej: • 2x 9AM Dive — Decant 5ml..." class="w-full px-3 py-2 rounded-xl border border-gray-300 bg-white focus:border-gold focus:outline-none text-xs"></textarea>
+                    <button type="button" onclick="parseWhatsAppOrderIntoDeductList()" class="px-3 py-1.5 rounded-lg bg-obsidian text-gold font-heading font-bold text-[11px] uppercase tracking-wider hover:bg-gold hover:text-obsidian transition-colors">
+                        Detectar productos del mensaje
+                    </button>
+                </div>
+
+                <!-- Carga manual por ítem -->
+                <div class="space-y-2">
+                    <span class="block font-heading font-bold text-[11px] uppercase tracking-wider text-gray-600">O seleccionar manualmente</span>
+                    <select id="deduct-perfume-select" class="w-full px-3 py-2 rounded-xl border border-gray-300 bg-white focus:border-gold focus:outline-none text-xs font-heading font-semibold"></select>
+                    <div class="grid grid-cols-12 gap-2">
+                        <select id="deduct-size-select" class="col-span-6 px-3 py-2 rounded-xl border border-gray-300 bg-white focus:border-gold focus:outline-none text-xs font-heading font-semibold">
+                            <option value="5ml">Decant 5ml (-5 ml)</option>
+                            <option value="10ml" selected>Decant 10ml (-10 ml)</option>
+                            <option value="sealed">Botella Sellada (-1 u.)</option>
+                        </select>
+                        <input type="number" id="deduct-qty-input" min="1" value="1" class="col-span-3 px-3 py-2 rounded-xl border border-gray-300 text-center font-heading font-bold text-xs focus:border-gold focus:outline-none">
+                        <button type="button" onclick="addManualDeductLine()" class="col-span-3 px-3 py-2 rounded-xl bg-gold/20 hover:bg-gold text-obsidian font-heading font-extrabold text-xs uppercase tracking-wider transition-colors">
+                            + Sumar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Lista de descuentos a aplicar -->
+                <div id="deduct-lines-list" class="space-y-1.5 max-h-48 overflow-y-auto border-t border-gray-100 pt-3"></div>
+
+                <div class="pt-2 flex justify-end gap-2 border-t border-gray-100">
+                    <button type="button" onclick="closeDeductOrderModal()" class="px-4 py-2.5 rounded-xl border border-gray-200 font-heading font-semibold text-xs text-gray-600">Cancelar</button>
+                    <button type="button" id="btn-confirm-deduct-order" onclick="confirmAdminOrderDeduction()" disabled class="px-5 py-2.5 rounded-xl bg-obsidian text-gold disabled:opacity-40 disabled:cursor-not-allowed font-heading font-bold text-xs uppercase tracking-wider hover:bg-gold hover:text-obsidian transition-colors">
+                        Confirmar y descontar stock
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -1284,7 +1336,7 @@
                 </div>
 
                 <!-- Botón Principal Finalizar por WhatsApp -->
-                <a id="btn-cart-whatsapp-checkout" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-4 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-heading font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all">
+                <a id="btn-cart-whatsapp-checkout" href="#" onclick="handleCartWhatsAppCheckout()" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-4 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-heading font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all">
                     <i class="fa-brands fa-whatsapp text-lg"></i>
                     <span>Finalizar pedido por WhatsApp</span>
                 </a>

@@ -350,12 +350,13 @@ function updateCostsKpiSummary() {
         if (!metrics.hasCost) return;
         configuredCount += 1;
 
-        const s5 = perfume.stock5ml || 0;
-        const s10 = perfume.stock10ml || 0;
-        const sSealed = perfume.stockSealed || 0;
+        const sMl = getPerfumeStockMl(perfume);
+        const sSealed = getPerfumeStockSellado(perfume);
+        const decants10Count = Math.floor(sMl / 10);
+        const rem5Count = Math.floor((sMl % 10) / 5);
 
-        totalInvestment += (s5 * metrics.ml5.unitCost) + (s10 * metrics.ml10.unitCost) + (sSealed * metrics.sealed.unitCost);
-        totalPotentialRevenue += (s5 * (perfume.price5ml || 0)) + (s10 * (perfume.price10ml || 0)) + (sSealed * (perfume.sealedPrice || 0));
+        totalInvestment += (decants10Count * metrics.ml10.unitCost) + (rem5Count * metrics.ml5.unitCost) + (sSealed * metrics.sealed.unitCost);
+        totalPotentialRevenue += (decants10Count * (perfume.price10ml || 0)) + (rem5Count * (perfume.price5ml || 0)) + (sSealed * (perfume.sealedPrice || 0));
     });
 
     const netProfit = totalPotentialRevenue - totalInvestment;
@@ -420,7 +421,7 @@ function renderAdminCostsView() {
                             <span class="text-[10px] font-heading font-bold uppercase tracking-widest text-gold block">${extractBrandFromPerfume(perfume)}</span>
                             <h3 class="font-heading font-extrabold text-base text-white leading-tight truncate">${perfume.name}</h3>
                             <p class="text-[11px] text-gray-400 mt-0.5">
-                                Stock: 5ml (${perfume.stock5ml}) · 10ml (${perfume.stock10ml}) · Sellado (${perfume.stockSealed})
+                                Stock Decants: <strong class="text-gray-200">${getPerfumeStockMl(perfume)} ml</strong> · Sellado: <strong class="text-gray-200">${getPerfumeStockSellado(perfume)} u.</strong>
                             </p>
                         </div>
                     </div>
