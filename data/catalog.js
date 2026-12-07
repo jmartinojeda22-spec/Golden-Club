@@ -3,7 +3,7 @@
  * Archivo local fuente del inventario (ordenado alfabéticamente A-Z por marca y nombre).
  * Stock unificado en mililitros (stockMl) para decants y unidades separadas (stockSellado) para botellas selladas.
  */
-window.CATALOG_UPDATED_AT = '2026-12-07T22:08:48.660Z';
+window.CATALOG_UPDATED_AT = '2026-12-07T22:13:37.378Z';
 
 window.CATALOG_PERFUMES = [
     {
@@ -66,9 +66,9 @@ window.CATALOG_PERFUMES = [
         "brand": "Al Haramain",
         "gender": "Masculinos",
         "genderLabel": "Masculino",
-        "sealedPrice": 1,
-        "price10ml": 1,
-        "price5ml": 1,
+        "sealedPrice": 103600,
+        "price10ml": 13500,
+        "price5ml": 7500,
         "stockMl": 100,
         "stockSellado": 0,
         "bestSeller": false,
