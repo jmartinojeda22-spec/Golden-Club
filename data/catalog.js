@@ -3,7 +3,7 @@
  * Archivo local fuente del inventario (ordenado alfabéticamente A-Z por marca y nombre).
  * Stock unificado en mililitros (stockMl) para decants y unidades separadas (stockSellado) para botellas selladas.
  */
-window.CATALOG_UPDATED_AT = '2026-12-07T22:05:24.849Z';
+window.CATALOG_UPDATED_AT = '2026-12-07T22:08:48.660Z';
 
 window.CATALOG_PERFUMES = [
     {
@@ -59,6 +59,24 @@ window.CATALOG_PERFUMES = [
         "notes": "Aroma frutal intenso y moderno. Combina ananá, manzana verde en la salida con un corazón de vainilla. Ideal para fiestas, citas y salidas nocturnas con muy buena proyección.",
         "bottleType": "afnan-9pm-night-out",
         "image": "./assets/images/perfumes/afnan-9pm-rebel.webp"
+    },
+    {
+        "id": "custom-1796681324938",
+        "name": "Amber Oud Gold 999.9 Dubai Editio",
+        "brand": "Al Haramain",
+        "gender": "Masculinos",
+        "genderLabel": "Masculino",
+        "sealedPrice": 1,
+        "price10ml": 1,
+        "price5ml": 1,
+        "stockMl": 100,
+        "stockSellado": 0,
+        "bestSeller": false,
+        "popularSize": "none",
+        "isNew": true,
+        "notes": "Extrait de Parfum unisex frutal-gourmand de altísima concentración. Combina pera y cítricos en la salida con un corazón dulce de caramelo, melón y cardamomo sobre una base cálida de vainilla y ámbar. Elegante y con fijación extrema para destacar en cualquier ocasión.",
+        "bottleType": "afnan-9pm-night-out",
+        "image": "./assets/images/perfumes/al-haramain-amber-oud-gold-999-9-dubai-editio-1796681325067.jpg"
     },
     {
         "id": "custom-1794874827629",
