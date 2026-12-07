@@ -3,7 +3,7 @@
  * Archivo local fuente del inventario (ordenado alfabéticamente A-Z por marca y nombre).
  * Stock unificado en mililitros (stockMl) para decants y unidades separadas (stockSellado) para botellas selladas.
  */
-window.CATALOG_UPDATED_AT = '2026-12-07T21:56:12.960Z';
+window.CATALOG_UPDATED_AT = '2026-12-07T21:57:09.299Z';
 
 window.CATALOG_PERFUMES = [
     {
@@ -91,7 +91,7 @@ window.CATALOG_PERFUMES = [
         "stockSellado": 0,
         "bestSeller": false,
         "popularSize": "none",
-        "isNew": false,
+        "isNew": true,
         "notes": "hola",
         "bottleType": "afnan-9pm-night-out",
         "image": "./assets/images/perfumes/armaf-club-de-nuit-intense-man-edt-1796680569762.webp"
