@@ -3,7 +3,7 @@
  * Archivo local fuente del inventario (ordenado alfabéticamente A-Z por marca y nombre).
  * Stock unificado en mililitros (stockMl) para decants y unidades separadas (stockSellado) para botellas selladas.
  */
-window.CATALOG_UPDATED_AT = '2026-12-06T06:59:45.663Z';
+window.CATALOG_UPDATED_AT = '2026-12-07T21:55:02.553Z';
 
 window.CATALOG_PERFUMES = [
     {
@@ -77,6 +77,24 @@ window.CATALOG_PERFUMES = [
         "notes": "Una fragancia masculina moderna y muy elegante que equilibra una frescura energizante con una profundidad amaderada y especiada.",
         "bottleType": "afnan-9pm-night-out",
         "image": "./assets/images/perfumes/armaf-club-de-nuit-iconic.webp"
+    },
+    {
+        "id": "custom-1796680502521",
+        "name": "Club de Nuit Intense Man edt",
+        "brand": "Armaf",
+        "gender": "Masculinos",
+        "genderLabel": "Masculino",
+        "sealedPrice": 1,
+        "price10ml": 1,
+        "price5ml": 1,
+        "stockMl": 100,
+        "stockSellado": 0,
+        "bestSeller": false,
+        "popularSize": "none",
+        "isNew": false,
+        "notes": "hola",
+        "bottleType": "afnan-9pm-night-out",
+        "image": null
     },
     {
         "id": "custom-1794876002442",
