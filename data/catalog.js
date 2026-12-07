@@ -3,7 +3,7 @@
  * Archivo local fuente del inventario (ordenado alfabéticamente A-Z por marca y nombre).
  * Stock unificado en mililitros (stockMl) para decants y unidades separadas (stockSellado) para botellas selladas.
  */
-window.CATALOG_UPDATED_AT = '2026-12-07T21:57:09.299Z';
+window.CATALOG_UPDATED_AT = '2026-12-07T22:05:09.422Z';
 
 window.CATALOG_PERFUMES = [
     {
@@ -80,19 +80,19 @@ window.CATALOG_PERFUMES = [
     },
     {
         "id": "custom-1796680502521",
-        "name": "Club de Nuit Intense Man edt",
+        "name": "Club de Nuit Intense Man EDT",
         "brand": "Armaf",
         "gender": "Masculinos",
         "genderLabel": "Masculino",
-        "sealedPrice": 1,
-        "price10ml": 1,
-        "price5ml": 1,
-        "stockMl": 100,
+        "sealedPrice": 64300,
+        "price10ml": 8500,
+        "price5ml": 5000,
+        "stockMl": 105,
         "stockSellado": 0,
         "bestSeller": false,
         "popularSize": "none",
         "isNew": true,
-        "notes": "hola",
+        "notes": "Uno de los perfume árabe masculinos más famosos y elogiados. Versátil, imponente y de proyección bestial para destacar todo el año.",
         "bottleType": "afnan-9pm-night-out",
         "image": "./assets/images/perfumes/armaf-club-de-nuit-intense-man-edt-1796680569762.webp"
     },
