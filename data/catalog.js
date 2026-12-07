@@ -3,7 +3,7 @@
  * Archivo local fuente del inventario (ordenado alfabéticamente A-Z por marca y nombre).
  * Stock unificado en mililitros (stockMl) para decants y unidades separadas (stockSellado) para botellas selladas.
  */
-window.CATALOG_UPDATED_AT = '2026-12-07T22:13:37.378Z';
+window.CATALOG_UPDATED_AT = '2026-12-07T22:15:42.411Z';
 
 window.CATALOG_PERFUMES = [
     {
@@ -437,5 +437,23 @@ window.CATALOG_PERFUMES = [
         "notes": "Dupe del JPG Ultra Male. Masculino dulce, especiado y llamativo. Corazón cálido de canela sobre un fondo cremoso de vainilla y ámbar. Ideal para salidas nocturnas, fiestas o citas con proyección bestial.",
         "bottleType": "afnan-9pm-night-out",
         "image": "./assets/images/perfumes/rayhaan-lion.webp"
+    },
+    {
+        "id": "custom-1796681739031",
+        "name": "Wolf",
+        "brand": "Rayhaan",
+        "gender": "Masculinos",
+        "genderLabel": "Masculino",
+        "sealedPrice": 1,
+        "price10ml": 1,
+        "price5ml": 1,
+        "stockMl": 100,
+        "stockSellado": 0,
+        "bestSeller": false,
+        "popularSize": "none",
+        "isNew": true,
+        "notes": "Aroma masculino amaderado cálido y seductor. Combina una salida especiada de cardamomo sobre una base potente de madera de ámbar. Ideal para citas, salidas nocturnas con buena duración.",
+        "bottleType": "afnan-9pm-night-out",
+        "image": "./assets/images/perfumes/rayhaan-wolf-1796681739157.webp"
     }
 ];
