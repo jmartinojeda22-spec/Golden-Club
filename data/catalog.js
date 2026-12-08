@@ -3,7 +3,7 @@
  * Archivo local fuente del inventario (ordenado alfabéticamente A-Z por marca y nombre).
  * Stock unificado en mililitros (stockMl) para decants y unidades separadas (stockSellado) para botellas selladas.
  */
-window.CATALOG_UPDATED_AT = '2026-12-08T07:53:44.147Z';
+window.CATALOG_UPDATED_AT = '2026-12-08T07:55:06.611Z';
 
 window.CATALOG_PERFUMES = [
     {
@@ -15,7 +15,7 @@ window.CATALOG_PERFUMES = [
         "sealedPrice": 56800,
         "price10ml": 9500,
         "price5ml": 5500,
-        "stockMl": 55,
+        "stockMl": 45,
         "stockSellado": 0,
         "bestSeller": false,
         "popularSize": "10ml",
@@ -51,7 +51,7 @@ window.CATALOG_PERFUMES = [
         "sealedPrice": 80900,
         "price10ml": 13000,
         "price5ml": 6500,
-        "stockMl": 40,
+        "stockMl": 15,
         "stockSellado": 0,
         "bestSeller": false,
         "popularSize": "5ml",
@@ -159,7 +159,7 @@ window.CATALOG_PERFUMES = [
         "sealedPrice": 45500,
         "price10ml": 8000,
         "price5ml": 5000,
-        "stockMl": 80,
+        "stockMl": 70,
         "stockSellado": 0,
         "bestSeller": false,
         "popularSize": "10ml",
@@ -177,7 +177,7 @@ window.CATALOG_PERFUMES = [
         "sealedPrice": 54600,
         "price10ml": 9000,
         "price5ml": 5500,
-        "stockMl": 45,
+        "stockMl": 100,
         "stockSellado": 1,
         "bestSeller": false,
         "popularSize": "10ml",
@@ -213,7 +213,7 @@ window.CATALOG_PERFUMES = [
         "sealedPrice": 59900,
         "price10ml": 9500,
         "price5ml": 5500,
-        "stockMl": 45,
+        "stockMl": 35,
         "stockSellado": 0,
         "bestSeller": false,
         "popularSize": "10ml",
@@ -267,7 +267,7 @@ window.CATALOG_PERFUMES = [
         "sealedPrice": 53600,
         "price10ml": 9000,
         "price5ml": 5500,
-        "stockMl": 35,
+        "stockMl": 30,
         "stockSellado": 0,
         "bestSeller": false,
         "popularSize": "10ml",
@@ -285,7 +285,7 @@ window.CATALOG_PERFUMES = [
         "sealedPrice": 68500,
         "price10ml": 9500,
         "price5ml": 6000,
-        "stockMl": 50,
+        "stockMl": 40,
         "stockSellado": 0,
         "bestSeller": false,
         "popularSize": "10ml",
@@ -375,7 +375,7 @@ window.CATALOG_PERFUMES = [
         "sealedPrice": 72800,
         "price10ml": 11000,
         "price5ml": 6000,
-        "stockMl": 0,
+        "stockMl": 100,
         "stockSellado": 0,
         "bestSeller": true,
         "popularSize": "10ml",
@@ -411,7 +411,7 @@ window.CATALOG_PERFUMES = [
         "sealedPrice": 52600,
         "price10ml": 9000,
         "price5ml": 5500,
-        "stockMl": 40,
+        "stockMl": 20,
         "stockSellado": 0,
         "bestSeller": false,
         "popularSize": "5ml",
