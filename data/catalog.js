@@ -3,7 +3,7 @@
  * Archivo local fuente del inventario (ordenado alfabéticamente A-Z por marca y nombre).
  * Stock unificado en mililitros (stockMl) para decants y unidades separadas (stockSellado) para botellas selladas.
  */
-window.CATALOG_UPDATED_AT = '2026-12-09T20:36:44.790Z';
+window.CATALOG_UPDATED_AT = '2026-12-09T20:39:01.572Z';
 
 window.CATALOG_PERFUMES = [
     {
@@ -156,7 +156,7 @@ window.CATALOG_PERFUMES = [
         "brand": "Armaf",
         "gender": "Femeninos",
         "genderLabel": "Femenino",
-        "sealedPrice": 45500,
+        "sealedPrice": 47500,
         "price10ml": 8000,
         "price5ml": 5000,
         "stockMl": 70,
