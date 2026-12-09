@@ -3,7 +3,7 @@
  * Archivo local fuente del inventario (ordenado alfabéticamente A-Z por marca y nombre).
  * Stock unificado en mililitros (stockMl) para decants y unidades separadas (stockSellado) para botellas selladas.
  */
-window.CATALOG_UPDATED_AT = '2026-12-09T20:39:01.572Z';
+window.CATALOG_UPDATED_AT = '2026-12-09T20:48:43.870Z';
 
 window.CATALOG_PERFUMES = [
     {
@@ -336,7 +336,7 @@ window.CATALOG_PERFUMES = [
         "brand": "Lattafa",
         "gender": "Femeninos",
         "genderLabel": "Femenino",
-        "sealedPrice": 52700,
+        "sealedPrice": 56600,
         "price10ml": 9000,
         "price5ml": 5500,
         "stockMl": 70,
