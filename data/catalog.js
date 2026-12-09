@@ -3,7 +3,7 @@
  * Archivo local fuente del inventario (ordenado alfabéticamente A-Z por marca y nombre).
  * Stock unificado en mililitros (stockMl) para decants y unidades separadas (stockSellado) para botellas selladas.
  */
-window.CATALOG_UPDATED_AT = '2026-12-09T20:48:43.870Z';
+window.CATALOG_UPDATED_AT = '2026-12-09T20:49:10.433Z';
 
 window.CATALOG_PERFUMES = [
     {
@@ -390,7 +390,7 @@ window.CATALOG_PERFUMES = [
         "brand": "Rayhaan",
         "gender": "Masculinos",
         "genderLabel": "Masculino",
-        "sealedPrice": 61585,
+        "sealedPrice": 56500,
         "price10ml": 8500,
         "price5ml": 5000,
         "stockMl": 55,
