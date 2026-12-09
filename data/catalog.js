@@ -3,7 +3,7 @@
  * Archivo local fuente del inventario (ordenado alfabéticamente A-Z por marca y nombre).
  * Stock unificado en mililitros (stockMl) para decants y unidades separadas (stockSellado) para botellas selladas.
  */
-window.CATALOG_UPDATED_AT = '2026-12-08T07:55:06.611Z';
+window.CATALOG_UPDATED_AT = '2026-12-09T20:34:38.552Z';
 
 window.CATALOG_PERFUMES = [
     {
@@ -12,7 +12,7 @@ window.CATALOG_PERFUMES = [
         "brand": "Afnan",
         "gender": "Masculinos",
         "genderLabel": "Masculino",
-        "sealedPrice": 56800,
+        "sealedPrice": 59800,
         "price10ml": 9500,
         "price5ml": 5500,
         "stockMl": 45,
