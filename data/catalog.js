@@ -3,7 +3,7 @@
  * Archivo local fuente del inventario (ordenado alfabéticamente A-Z por marca y nombre).
  * Stock unificado en mililitros (stockMl) para decants y unidades separadas (stockSellado) para botellas selladas.
  */
-window.CATALOG_UPDATED_AT = '2026-12-09T20:49:36.248Z';
+window.CATALOG_UPDATED_AT = '2026-12-11T21:58:34.701Z';
 
 window.CATALOG_PERFUMES = [
     {
@@ -33,7 +33,7 @@ window.CATALOG_PERFUMES = [
         "sealedPrice": 85900,
         "price10ml": 13000,
         "price5ml": 7000,
-        "stockMl": 0,
+        "stockMl": 15,
         "stockSellado": 0,
         "bestSeller": false,
         "popularSize": "10ml",
@@ -51,7 +51,7 @@ window.CATALOG_PERFUMES = [
         "sealedPrice": 80900,
         "price10ml": 13000,
         "price5ml": 6500,
-        "stockMl": 0,
+        "stockMl": 10,
         "stockSellado": 0,
         "bestSeller": false,
         "popularSize": "5ml",
@@ -376,7 +376,7 @@ window.CATALOG_PERFUMES = [
         "price10ml": 11000,
         "price5ml": 6000,
         "stockMl": 100,
-        "stockSellado": 0,
+        "stockSellado": 1,
         "bestSeller": true,
         "popularSize": "10ml",
         "isNew": false,
@@ -411,7 +411,7 @@ window.CATALOG_PERFUMES = [
         "sealedPrice": 59800,
         "price10ml": 9000,
         "price5ml": 5500,
-        "stockMl": 20,
+        "stockMl": 0,
         "stockSellado": 0,
         "bestSeller": false,
         "popularSize": "5ml",
@@ -447,7 +447,7 @@ window.CATALOG_PERFUMES = [
         "sealedPrice": 55500,
         "price10ml": 8500,
         "price5ml": 5000,
-        "stockMl": 100,
+        "stockMl": 90,
         "stockSellado": 0,
         "bestSeller": false,
         "popularSize": "none",
