@@ -3,7 +3,7 @@
  * Archivo local fuente del inventario (ordenado alfabéticamente A-Z por marca y nombre).
  * Stock unificado en mililitros (stockMl) para decants y unidades separadas (stockSellado) para botellas selladas.
  */
-window.CATALOG_UPDATED_AT = '2026-12-22T20:55:42.516Z';
+window.CATALOG_UPDATED_AT = '2026-12-22T20:56:14.878Z';
 
 window.CATALOG_PERFUMES = [
     {
@@ -228,9 +228,9 @@ window.CATALOG_PERFUMES = [
         "brand": "Dolce & Gabbana",
         "gender": "Masculinos",
         "genderLabel": "Masculino",
-        "sealedPrice": 159750,
-        "price10ml": 15975,
-        "price5ml": 7988,
+        "sealedPrice": 147000,
+        "price10ml": 16000,
+        "price5ml": 9000,
         "stockMl": 100,
         "stockSellado": 0,
         "bestSeller": false,
