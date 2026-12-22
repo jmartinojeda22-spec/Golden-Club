@@ -3,7 +3,7 @@
  * Archivo local fuente del inventario (ordenado alfabéticamente A-Z por marca y nombre).
  * Stock unificado en mililitros (stockMl) para decants y unidades separadas (stockSellado) para botellas selladas.
  */
-window.CATALOG_UPDATED_AT = '2026-12-22T20:50:21.071Z';
+window.CATALOG_UPDATED_AT = '2026-12-22T20:55:00.397Z';
 
 window.CATALOG_PERFUMES = [
     {
@@ -221,6 +221,24 @@ window.CATALOG_PERFUMES = [
         "notes": "Aroma femenino floral-frutal y moderno. Cítricos en la salida con flores blancas. Elegante, versátil y con excelente duración para usar todo el día.",
         "bottleType": "afnan-9pm-night-out",
         "image": "./assets/images/perfumes/bharara-rome-paradox.webp"
+    },
+    {
+        "id": "custom-1797972900323",
+        "name": "Devotion",
+        "brand": "Dolce & Gabbana",
+        "gender": "Masculinos",
+        "genderLabel": "Masculino",
+        "sealedPrice": 1,
+        "price10ml": 1,
+        "price5ml": 1,
+        "stockMl": 100,
+        "stockSellado": 0,
+        "bestSeller": false,
+        "popularSize": "none",
+        "isNew": true,
+        "notes": "Perfume de diseñador floral-gourmand femenino. Combina la dulzura en la salida con un corazón cremoso de flor de azahar sobre una base envolvente de vainilla. Elegante, adictivo y perfecto para usar todo el año.",
+        "bottleType": "afnan-9pm-night-out",
+        "image": null
     },
     {
         "id": "custom-1795208236046",
