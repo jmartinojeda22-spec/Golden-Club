@@ -3,7 +3,7 @@
  * Archivo local fuente del inventario (ordenado alfabéticamente A-Z por marca y nombre).
  * Stock unificado en mililitros (stockMl) para decants y unidades separadas (stockSellado) para botellas selladas.
  */
-window.CATALOG_UPDATED_AT = '2026-12-22T23:54:08.634Z';
+window.CATALOG_UPDATED_AT = '2026-12-22T23:54:18.150Z';
 
 window.CATALOG_PERFUMES = [
     {
@@ -73,7 +73,7 @@ window.CATALOG_PERFUMES = [
         "stockSellado": 0,
         "bestSeller": false,
         "popularSize": "none",
-        "isNew": true,
+        "isNew": false,
         "notes": "Extrait de Parfum unisex frutal-gourmand de altísima concentración. Combina pera y cítricos en la salida con un corazón dulce de caramelo, melón y cardamomo sobre una base cálida de vainilla y ámbar. Elegante y con fijación extrema para destacar en cualquier ocasión.",
         "bottleType": "afnan-9pm-night-out",
         "image": "./assets/images/perfumes/al-haramain-amber-oud-gold-999-9-dubai-editio-1796681325067.jpg"
@@ -89,7 +89,7 @@ window.CATALOG_PERFUMES = [
         "price5ml": 6000,
         "stockMl": 0,
         "stockSellado": 0,
-        "bestSeller": true,
+        "bestSeller": false,
         "popularSize": "10ml",
         "isNew": false,
         "notes": "Una fragancia masculina moderna y muy elegante que equilibra una frescura energizante con una profundidad amaderada y especiada.",
