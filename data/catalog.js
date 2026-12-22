@@ -3,7 +3,7 @@
  * Archivo local fuente del inventario (ordenado alfabéticamente A-Z por marca y nombre).
  * Stock unificado en mililitros (stockMl) para decants y unidades separadas (stockSellado) para botellas selladas.
  */
-window.CATALOG_UPDATED_AT = '2026-12-21T17:44:51.173Z';
+window.CATALOG_UPDATED_AT = '2026-12-22T20:48:48.779Z';
 
 window.CATALOG_PERFUMES = [
     {
@@ -257,6 +257,24 @@ window.CATALOG_PERFUMES = [
         "notes": "Un perfume de diseñador ultra seductor, exótico y adictivo que lleva el ADN tropical al máximo nivel. Abre con una salida vibrante y jugosa de piña, iris, ciprés y un toque picante de jengibre, evoluciona hacia un corazón cremoso de coco y notas amaderadas, y cierra sobre una base cálida y envolvente de haba tonka, sándalo y ámbar gris.",
         "bottleType": "afnan-9pm-night-out",
         "image": "./assets/images/perfumes/jean-paul-gaultier-le-beau-le-parfum-1795922657629.webp"
+    },
+    {
+        "id": "custom-1797972525244",
+        "name": "Le Beau Paradise Garden",
+        "brand": "Jean Paul Gaultier",
+        "gender": "Masculinos",
+        "genderLabel": "Masculino",
+        "sealedPrice": 1,
+        "price10ml": 1,
+        "price5ml": 1,
+        "stockMl": 125,
+        "stockSellado": 0,
+        "bestSeller": false,
+        "popularSize": "none",
+        "isNew": true,
+        "notes": "Perfume de diseñador tropical súper fresco. Combina menta y notas verdes en la salida con un corazón cremoso de coco e higo sobre un fondo suave de haba tonka y sándalo. Ideal para el calor, salidas de día o noches de verano.",
+        "bottleType": "afnan-9pm-night-out",
+        "image": "./assets/images/perfumes/jean-paul-gaultier-le-beau-paradise-garden-1797972525537.webp"
     },
     {
         "id": "custom-1795203472660",
