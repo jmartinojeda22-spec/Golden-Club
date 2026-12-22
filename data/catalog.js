@@ -3,7 +3,7 @@
  * Archivo local fuente del inventario (ordenado alfabéticamente A-Z por marca y nombre).
  * Stock unificado en mililitros (stockMl) para decants y unidades separadas (stockSellado) para botellas selladas.
  */
-window.CATALOG_UPDATED_AT = '2026-12-22T20:56:14.878Z';
+window.CATALOG_UPDATED_AT = '2026-12-22T20:56:34.321Z';
 
 window.CATALOG_PERFUMES = [
     {
@@ -229,8 +229,8 @@ window.CATALOG_PERFUMES = [
         "gender": "Masculinos",
         "genderLabel": "Masculino",
         "sealedPrice": 147000,
-        "price10ml": 16000,
-        "price5ml": 9000,
+        "price10ml": 17000,
+        "price5ml": 9500,
         "stockMl": 100,
         "stockSellado": 0,
         "bestSeller": false,
