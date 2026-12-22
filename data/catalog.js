@@ -3,7 +3,7 @@
  * Archivo local fuente del inventario (ordenado alfabéticamente A-Z por marca y nombre).
  * Stock unificado en mililitros (stockMl) para decants y unidades separadas (stockSellado) para botellas selladas.
  */
-window.CATALOG_UPDATED_AT = '2026-12-22T20:55:00.397Z';
+window.CATALOG_UPDATED_AT = '2026-12-22T20:55:42.516Z';
 
 window.CATALOG_PERFUMES = [
     {
@@ -228,9 +228,9 @@ window.CATALOG_PERFUMES = [
         "brand": "Dolce & Gabbana",
         "gender": "Masculinos",
         "genderLabel": "Masculino",
-        "sealedPrice": 1,
-        "price10ml": 1,
-        "price5ml": 1,
+        "sealedPrice": 159750,
+        "price10ml": 15975,
+        "price5ml": 7988,
         "stockMl": 100,
         "stockSellado": 0,
         "bestSeller": false,
@@ -238,7 +238,7 @@ window.CATALOG_PERFUMES = [
         "isNew": true,
         "notes": "Perfume de diseñador floral-gourmand femenino. Combina la dulzura en la salida con un corazón cremoso de flor de azahar sobre una base envolvente de vainilla. Elegante, adictivo y perfecto para usar todo el año.",
         "bottleType": "afnan-9pm-night-out",
-        "image": null
+        "image": "./assets/images/perfumes/dolce-gabbana-devotion-1797972939694.webp"
     },
     {
         "id": "custom-1795208236046",
