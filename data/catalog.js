@@ -3,7 +3,7 @@
  * Archivo local fuente del inventario (ordenado alfabéticamente A-Z por marca y nombre).
  * Stock unificado en mililitros (stockMl) para decants y unidades separadas (stockSellado) para botellas selladas.
  */
-window.CATALOG_UPDATED_AT = '2026-12-22T20:56:34.321Z';
+window.CATALOG_UPDATED_AT = '2026-12-22T23:53:35.563Z';
 
 window.CATALOG_PERFUMES = [
     {
@@ -487,7 +487,7 @@ window.CATALOG_PERFUMES = [
         "stockSellado": 0,
         "bestSeller": false,
         "popularSize": "none",
-        "isNew": true,
+        "isNew": false,
         "notes": "Aroma masculino amaderado cálido y seductor. Combina una salida especiada de cardamomo sobre una base potente de madera de ámbar. Ideal para citas, salidas nocturnas con buena duración.",
         "bottleType": "afnan-9pm-night-out",
         "image": "./assets/images/perfumes/rayhaan-wolf-1796681739157.webp"
