@@ -3,7 +3,7 @@
  * Archivo local fuente del inventario (ordenado alfabéticamente A-Z por marca y nombre).
  * Stock unificado en mililitros (stockMl) para decants y unidades separadas (stockSellado) para botellas selladas.
  */
-window.CATALOG_UPDATED_AT = '2026-12-24T20:16:52.266Z';
+window.CATALOG_UPDATED_AT = '2026-12-24T20:22:04.211Z';
 
 window.CATALOG_PERFUMES = [
     {
@@ -59,6 +59,24 @@ window.CATALOG_PERFUMES = [
         "notes": "Aroma frutal intenso y moderno. Combina ananá, manzana verde en la salida con un corazón de vainilla. Ideal para fiestas, citas y salidas nocturnas con muy buena proyección.",
         "bottleType": "afnan-9pm-night-out",
         "image": "./assets/images/perfumes/afnan-9pm-rebel.webp"
+    },
+    {
+        "id": "custom-1798143721384",
+        "name": "Amber Oud Aqua Dubai",
+        "brand": "Al Haramain",
+        "gender": "Masculinos",
+        "genderLabel": "Masculino",
+        "sealedPrice": 1,
+        "price10ml": 1,
+        "price5ml": 1,
+        "stockMl": 100,
+        "stockSellado": 0,
+        "bestSeller": false,
+        "popularSize": "none",
+        "isNew": true,
+        "notes": "Extrait de Parfum unisex cítrico-acuático súper fresco, limpio y duradero. Mezcla bergamota, mandarina y notas verdes en la salida con un corazón frutal. Ideal para el verano, días de calor y uso diario con máxima fijación.",
+        "bottleType": "afnan-9pm-night-out",
+        "image": "./assets/images/perfumes/al-haramain-amber-oud-aqua-dubai-1798143721774.webp"
     },
     {
         "id": "custom-1796681324938",
