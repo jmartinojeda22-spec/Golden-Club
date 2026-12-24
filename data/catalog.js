@@ -3,7 +3,7 @@
  * Archivo local fuente del inventario (ordenado alfabéticamente A-Z por marca y nombre).
  * Stock unificado en mililitros (stockMl) para decants y unidades separadas (stockSellado) para botellas selladas.
  */
-window.CATALOG_UPDATED_AT = '2026-12-22T23:54:18.150Z';
+window.CATALOG_UPDATED_AT = '2026-12-24T20:14:55.583Z';
 
 window.CATALOG_PERFUMES = [
     {
@@ -419,6 +419,24 @@ window.CATALOG_PERFUMES = [
         "notes": "Fresco y acuático. Mezcla manzana helada, cítricos y en la salida con un corazón de ciruela. Ideal para el verano, el uso diario y salir con máxima proyección.",
         "bottleType": "afnan-9pm-night-out",
         "image": "./assets/images/perfumes/rasasi-hawas-ice.webp"
+    },
+    {
+        "id": "custom-1798143291848",
+        "name": "Hawas Thunder",
+        "brand": "Rasasi",
+        "gender": "Masculinos",
+        "genderLabel": "Masculino",
+        "sealedPrice": 1,
+        "price10ml": 11500,
+        "price5ml": 6500,
+        "stockMl": 100,
+        "stockSellado": 0,
+        "bestSeller": false,
+        "popularSize": "none",
+        "isNew": true,
+        "notes": "Aroma masculino con personalidad. Combina frescura cítrica en la salida con un corazón aromático sobre una base cálida de maderas. Excelente proyección para el día a día o salidas nocturnas.",
+        "bottleType": "afnan-9pm-night-out",
+        "image": "./assets/images/perfumes/rasasi-hawas-thunder-1798143292824.webp"
     },
     {
         "id": "custom-1795207519582",
