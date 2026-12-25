@@ -3,7 +3,7 @@
  * Archivo local fuente del inventario (ordenado alfabéticamente A-Z por marca y nombre).
  * Stock unificado en mililitros (stockMl) para decants y unidades separadas (stockSellado) para botellas selladas.
  */
-window.CATALOG_UPDATED_AT = '2026-12-25T18:10:16.901Z';
+window.CATALOG_UPDATED_AT = '2026-12-25T18:18:10.869Z';
 
 window.CATALOG_PERFUMES = [
     {
@@ -72,7 +72,7 @@ window.CATALOG_PERFUMES = [
         "stockMl": 100,
         "stockSellado": 0,
         "bestSeller": false,
-        "popularSize": "none",
+        "popularSize": "10ml",
         "isNew": true,
         "notes": "Extrait de Parfum unisex cítrico-acuático súper fresco, limpio y duradero. Mezcla bergamota, mandarina y notas verdes en la salida con un corazón frutal. Ideal para el verano, días de calor y uso diario con máxima fijación.",
         "bottleType": "afnan-9pm-night-out",
@@ -90,7 +90,7 @@ window.CATALOG_PERFUMES = [
         "stockMl": 25,
         "stockSellado": 0,
         "bestSeller": false,
-        "popularSize": "none",
+        "popularSize": "10ml",
         "isNew": false,
         "notes": "Extrait de Parfum unisex frutal-gourmand de altísima concentración. Combina pera y cítricos en la salida con un corazón dulce de caramelo, melón y cardamomo sobre una base cálida de vainilla y ámbar. Elegante y con fijación extrema para destacar en cualquier ocasión.",
         "bottleType": "afnan-9pm-night-out",
@@ -126,7 +126,7 @@ window.CATALOG_PERFUMES = [
         "stockMl": 0,
         "stockSellado": 0,
         "bestSeller": false,
-        "popularSize": "none",
+        "popularSize": "10ml",
         "isNew": false,
         "notes": "Uno de los perfume árabe masculinos más famosos y elogiados. Versátil, imponente y de proyección bestial para destacar todo el año.",
         "bottleType": "afnan-9pm-night-out",
@@ -252,7 +252,7 @@ window.CATALOG_PERFUMES = [
         "stockMl": 90,
         "stockSellado": 0,
         "bestSeller": false,
-        "popularSize": "none",
+        "popularSize": "5ml",
         "isNew": true,
         "notes": "Perfume de diseñador floral-gourmand femenino. Combina la dulzura en la salida con un corazón cremoso de flor de azahar sobre una base envolvente de vainilla. Elegante, adictivo y perfecto para usar todo el año.",
         "bottleType": "afnan-9pm-night-out",
@@ -305,8 +305,8 @@ window.CATALOG_PERFUMES = [
         "price5ml": 13000,
         "stockMl": 95,
         "stockSellado": 0,
-        "bestSeller": false,
-        "popularSize": "none",
+        "bestSeller": true,
+        "popularSize": "10ml",
         "isNew": true,
         "notes": "Perfume de diseñador tropical súper fresco. Combina menta y notas verdes en la salida con un corazón cremoso de coco e higo sobre un fondo suave de haba tonka y sándalo. Ideal para el calor, salidas de día o noches de verano.",
         "bottleType": "afnan-9pm-night-out",
@@ -445,12 +445,12 @@ window.CATALOG_PERFUMES = [
         "gender": "Masculinos",
         "genderLabel": "Masculino",
         "sealedPrice": 105000,
-        "price10ml": 11000,
+        "price10ml": 11500,
         "price5ml": 6500,
         "stockMl": 80,
         "stockSellado": 0,
         "bestSeller": false,
-        "popularSize": "none",
+        "popularSize": "10ml",
         "isNew": true,
         "notes": "Aroma masculino con personalidad. Combina frescura cítrica en la salida con un corazón aromático sobre una base cálida de maderas. Excelente proyección para el día a día o salidas nocturnas.",
         "bottleType": "afnan-9pm-night-out",
@@ -522,7 +522,7 @@ window.CATALOG_PERFUMES = [
         "stockMl": 0,
         "stockSellado": 0,
         "bestSeller": false,
-        "popularSize": "none",
+        "popularSize": "10ml",
         "isNew": false,
         "notes": "Aroma masculino amaderado cálido y seductor. Combina una salida especiada de cardamomo sobre una base potente de madera de ámbar. Ideal para citas, salidas nocturnas con buena duración.",
         "bottleType": "afnan-9pm-night-out",
