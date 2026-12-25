@@ -3,7 +3,7 @@
  * Archivo local fuente del inventario (ordenado alfabéticamente A-Z por marca y nombre).
  * Stock unificado en mililitros (stockMl) para decants y unidades separadas (stockSellado) para botellas selladas.
  */
-window.CATALOG_UPDATED_AT = '2026-12-25T18:18:10.869Z';
+window.CATALOG_UPDATED_AT = '2026-12-25T18:18:23.421Z';
 
 window.CATALOG_PERFUMES = [
     {
