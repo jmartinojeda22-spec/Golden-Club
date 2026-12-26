@@ -3,7 +3,7 @@
  * Archivo local fuente del inventario (ordenado alfabéticamente A-Z por marca y nombre).
  * Stock unificado en mililitros (stockMl) para decants y unidades separadas (stockSellado) para botellas selladas.
  */
-window.CATALOG_UPDATED_AT = '2026-12-25T18:18:23.421Z';
+window.CATALOG_UPDATED_AT = '2026-12-26T22:22:39.057Z';
 
 window.CATALOG_PERFUMES = [
     {
@@ -444,7 +444,7 @@ window.CATALOG_PERFUMES = [
         "brand": "Rasasi",
         "gender": "Masculinos",
         "genderLabel": "Masculino",
-        "sealedPrice": 105000,
+        "sealedPrice": 76700,
         "price10ml": 11500,
         "price5ml": 6500,
         "stockMl": 80,
